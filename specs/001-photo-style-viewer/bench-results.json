@@ -1,0 +1,60 @@
+{
+  "date" : "2026-11-28T10:23:05Z",
+  "machine" : {
+    "cores" : "8",
+    "cpu" : "Apple M1",
+    "memoryGB" : "8",
+    "model" : "MacBookAir10,1",
+    "os" : "Version 27.0 (Build 26A428)"
+  },
+  "results" : [
+    {
+      "budgetMs" : 1000,
+      "id" : "scan-cold",
+      "medianMs" : 609.222042,
+      "status" : "ok"
+    },
+    {
+      "budgetMs" : 300,
+      "id" : "scan-warm",
+      "medianMs" : 235.915292,
+      "status" : "ok"
+    },
+    {
+      "budgetMs" : 200,
+      "id" : "viewer-open",
+      "medianMs" : 65.500458,
+      "status" : "ok"
+    },
+    {
+      "budgetMs" : 1536,
+      "id" : "memory-peak",
+      "medianMs" : 294.2979736328125,
+      "status" : "ok"
+    },
+    {
+      "budgetMs" : 150,
+      "id" : "style-switch",
+      "medianMs" : 17.451083,
+      "status" : "ok"
+    },
+    {
+      "budgetMs" : 2000,
+      "id" : "export-single",
+      "medianMs" : 231.659584,
+      "status" : "ok"
+    },
+    {
+      "budgetMs" : 60000,
+      "id" : "export-100",
+      "medianMs" : 8162.489167,
+      "status" : "ok"
+    },
+    {
+      "budgetMs" : 33,
+      "id" : "strength-drag",
+      "medianMs" : 13.594021,
+      "status" : "ok"
+    }
+  ]
+}

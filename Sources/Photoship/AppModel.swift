@@ -1,0 +1,473 @@
+import AppKit
+import Foundation
+import Observation
+import os
+import PhotoshipCore
+
+/// App-wide state for the single main window.
+@MainActor @Observable
+final class AppModel {
+    enum Route: Equatable {
+        case grid
+        case viewer(PhotoID)
+    }
+
+    enum ZoomMode: Equatable { case fit, actual }
+
+    // MARK: Services
+
+    @ObservationIgnored let dataStore: AppDataStore
+    @ObservationIgnored let thumbnails: ThumbnailService
+    @ObservationIgnored let catalog: StyleCatalog
+    @ObservationIgnored let renderer: StyleRenderer
+
+    // MARK: Settings
+
+    private(set) var settings: AppSettings
+
+    // MARK: Folder state
+
+    private(set) var folderURL: URL?
+    /// nil when no folder is open.
+    private(set) var availability: FolderAvailability?
+    private(set) var photos: [Photo] = []
+    private(set) var sortOrder: PhotoSortOrder = .captureDateAscending
+    private(set) var thumbnailSize: ThumbnailSize = .medium
+    @ObservationIgnored private(set) var session: FolderSession?
+    @ObservationIgnored private var photoPositions: [PhotoID: Int] = [:]
+    @ObservationIgnored private var folderAccess: SecurityScopedAccess?
+    @ObservationIgnored private var snapshotTask: Task<Void, Never>?
+    @ObservationIgnored private var folderOpenSignpost: OSSignpostIntervalState?
+    @ObservationIgnored private var didEnforceCacheLimit = false
+
+    // MARK: Navigation and selection
+
+    var route: Route = .grid
+    var zoomMode: ZoomMode = .fit
+    var selection: Set<PhotoID> = []
+    /// Photo the grid should focus and scroll to (e.g. after leaving the viewer).
+    var focusedPhotoID: PhotoID?
+    /// The window's undo manager, set by the root view.
+    @ObservationIgnored weak var undoManager: UndoManager?
+
+    // MARK: Styles
+
+    /// Style assignments for the open folder (data-model.md StyleAssignment).
+    private(set) var assignments: [PhotoID: StyleAssignment] = [:]
+    var showStylePanel = false
+    /// Debug builds: frame-rate overlay for the scrolling check.
+    var showFPSOverlay = false
+    /// True while "hold to compare" is pressed (FR-013).
+    var isComparing = false
+    @ObservationIgnored private var strengthDragStart: [PhotoID: StyleAssignment?]?
+
+    // MARK: Export
+
+    var exportSheetShown = false
+    /// The running or most recently finished export.
+    private(set) var exportJob: ExportJob?
+    var exportSummaryShown = false
+    @ObservationIgnored private var exportTask: Task<Void, Never>?
+    @ObservationIgnored private var exportAccess: SecurityScopedAccess?
+
+    init(dataStore: AppDataStore = AppDataStore(), thumbnails: ThumbnailService = ThumbnailService(),
+         catalog: StyleCatalog = .bundled) {
+        self.dataStore = dataStore
+        self.thumbnails = thumbnails
+        self.catalog = catalog
+        let renderer = StyleRenderer(catalog: catalog)
+        self.renderer = renderer
+        // Grid tiles and panel mini-previews render through the same pipeline (FR-012).
+        thumbnails.setStyleTransform { image, assignment in renderer.render(image, assignment: assignment) }
+        settings = dataStore.load(AppSettings.self, from: AppSettings.relativePath).value
+        // Keep the thumbnail cache within its 2 GB cap (research R5).
+        let cache = thumbnails.diskCache
+        Task.detached(priority: .background) { cache.enforceLimit() }
+    }
+
+    // MARK: Lifecycle
+
+    /// Reopens the last folder (FR-009).
+    func launch() {
+        guard folderURL == nil, let last = settings.lastFolder else { return }
+        openRecent(last)
+    }
+
+    func willTerminate() {
+        Task { await session?.close() }
+        session?.store.flush()
+        dataStore.flushAll()
+    }
+
+    // MARK: Opening folders
+
+    func showOpenPanel() {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.allowsMultipleSelection = false
+        panel.prompt = "Open"
+        panel.message = "Choose a folder of photos"
+        guard panel.runModal() == .OK, let url = panel.url else { return }
+        open(url: url)
+    }
+
+    func openRecent(_ recent: RecentFolder) {
+        guard let resolved = BookmarkStore.resolve(recent.bookmark) else {
+            Log.library.notice("recent folder unavailable: \(recent.displayName, privacy: .private)")
+            return
+        }
+        open(url: resolved.url)
+    }
+
+    func isAvailable(_ recent: RecentFolder) -> Bool {
+        BookmarkStore.resolve(recent.bookmark) != nil
+    }
+
+    func removeRecent(_ recent: RecentFolder) {
+        settings.removeRecent(recent.folderID)
+        saveSettings()
+    }
+
+    func clearRecents() {
+        settings.clearRecents()
+        saveSettings()
+    }
+
+    /// Re-picks the current folder (renews access after "access denied").
+    func chooseFolderAgain() {
+        showOpenPanel()
+    }
+
+    func open(url: URL) {
+        closeFolder()
+        didEnforceCacheLimit = false
+        folderOpenSignpost = Signposts.beginFolderOpen()
+        let access = SecurityScopedAccess(url)
+        folderAccess = access
+        let session = FolderSession(url: url, dataStore: dataStore)
+        self.session = session
+        folderURL = url
+        availability = .scanning
+        if let bookmark = try? BookmarkStore.makeBookmark(for: url) {
+            settings.recordOpen(RecentFolder(folderID: session.folderID, displayName: url.lastPathComponent, bookmark: bookmark))
+            saveSettings()
+        }
+        didOpenFolder(session)
+        snapshotTask = Task { [weak self] in
+            for await snapshot in session.snapshots {
+                self?.apply(snapshot)
+            }
+        }
+        Task { await session.open() }
+    }
+
+    /// Hook for subclass-free extension by later stories (styles).
+    @ObservationIgnored var onFolderOpened: ((FolderSession) -> Void)?
+
+    private func didOpenFolder(_ session: FolderSession) {
+        onFolderOpened?(session)
+    }
+
+    func closeFolder() {
+        snapshotTask?.cancel()
+        snapshotTask = nil
+        if let session {
+            Task { await session.close() }
+        }
+        session = nil
+        folderAccess = nil
+        folderURL = nil
+        availability = nil
+        photos = []
+        photoPositions = [:]
+        assignments = [:]
+        selection = []
+        route = .grid
+        undoManager?.removeAllActions()
+    }
+
+    private func apply(_ snapshot: FolderSession.Snapshot) {
+        availability = snapshot.availability
+        photos = snapshot.photos
+        sortOrder = snapshot.sortOrder
+        thumbnailSize = snapshot.thumbnailSize
+        photoPositions = Dictionary(uniqueKeysWithValues: photos.enumerated().map { ($1.fileName, $0) })
+        // The session prunes and renames assignments as files change.
+        if let store = session?.store {
+            let current = store.allAssignments
+            if current != assignments { assignments = current }
+        }
+        // Drop selection and viewer state for photos that no longer exist.
+        selection = selection.filter { photoPositions[$0] != nil }
+        if case .viewer(let id) = route, photoPositions[id] == nil, snapshot.availability == .available {
+            route = .grid
+        }
+        if snapshot.availability == .available, photos.isEmpty { endFolderOpenSignpost() }
+        if snapshot.availability == .available, !didEnforceCacheLimit {
+            // Keep the thumbnail cache within its cap after each folder scan (research R5).
+            didEnforceCacheLimit = true
+            let cache = thumbnails.diskCache
+            Task.detached(priority: .background) { cache.enforceLimit() }
+        }
+    }
+
+    /// Called by the grid when the first thumbnail is on screen (FolderOpen signpost end).
+    func noteFirstTileShown() { endFolderOpenSignpost() }
+
+    private func endFolderOpenSignpost() {
+        if let state = folderOpenSignpost {
+            Signposts.endFolderOpen(state)
+            folderOpenSignpost = nil
+        }
+    }
+
+    // MARK: View preferences
+
+    func setSortOrder(_ order: PhotoSortOrder) {
+        guard let session else { return }
+        Task { await session.setSortOrder(order) }
+    }
+
+    func setThumbnailSize(_ size: ThumbnailSize) {
+        guard let session else { return }
+        Task { await session.setThumbnailSize(size) }
+    }
+
+    // MARK: Navigation
+
+    var folderName: String? { folderURL?.lastPathComponent }
+
+    func photo(_ id: PhotoID) -> Photo? {
+        photoPositions[id].map { photos[$0] }
+    }
+
+    func position(of id: PhotoID) -> Int? { photoPositions[id] }
+
+    var viewedPhotoID: PhotoID? {
+        if case .viewer(let id) = route { return id }
+        return nil
+    }
+
+    func openViewer(_ id: PhotoID) {
+        guard photo(id) != nil else { return }
+        zoomMode = .fit
+        route = .viewer(id)
+    }
+
+    func closeViewer() {
+        guard case .viewer(let id) = route else { return }
+        route = .grid
+        selection = [id]
+        focusedPhotoID = id
+    }
+
+    /// Moves to the next (+1) or previous (-1) photo in grid order (FR-007).
+    func showAdjacent(_ delta: Int) {
+        guard case .viewer(let id) = route, let index = photoPositions[id] else { return }
+        let next = index + delta
+        guard photos.indices.contains(next) else { return }
+        zoomMode = .fit
+        route = .viewer(photos[next].fileName)
+    }
+
+    // MARK: Styles (FR-011 to FR-019)
+
+    var styleNames: [StyleID: String] {
+        Dictionary(uniqueKeysWithValues: catalog.styles.map { ($0.id, $0.name) })
+    }
+
+    /// The photos a style action applies to: the viewed photo, or the grid selection.
+    var styleTargets: Set<PhotoID> {
+        if let viewed = viewedPhotoID { return [viewed] }
+        return selection
+    }
+
+    /// The common style of the targets: `.some(nil)` = all Original, nil = mixed.
+    var commonStyle: StyleID?? {
+        let ids = Set(styleTargets.map { assignments[$0]?.styleID })
+        return ids.count == 1 ? ids.first! : nil
+    }
+
+    /// Applies a style (nil = Original) to the targets as one undoable action (FR-015, FR-019).
+    func applyStyle(_ styleID: StyleID?, to targets: Set<PhotoID>? = nil) {
+        // Unreadable photos can't be styled (data-model.md Photo.loadState).
+        let targets = (targets ?? styleTargets).filter { photo($0)?.loadState != .unreadable || styleID == nil }
+        guard !targets.isEmpty else { return }
+        var changes: [PhotoID: StyleAssignment?] = [:]
+        for id in targets {
+            if let styleID {
+                // Keep the photo's strength when switching between styles.
+                let strength = assignments[id]?.strength ?? StyleAssignment.defaultStrength
+                changes[id] = StyleAssignment(photoID: id, styleID: styleID, strength: strength)
+            } else {
+                changes[id] = .some(nil)
+            }
+        }
+        let name = styleID.flatMap { catalog.style($0)?.name } ?? "Original"
+        commit(changes, actionName: "Apply \(name)")
+    }
+
+    func removeStyle(from targets: Set<PhotoID>? = nil) {
+        applyStyle(nil, to: targets)
+    }
+
+    /// Sets strength for targets that have a style. With `undoable: false` the change is not
+    /// registered (used while dragging; `endStrengthDrag` registers one undo for the whole drag).
+    func setStrength(_ value: Int, for targets: Set<PhotoID>? = nil, undoable: Bool = true) {
+        let targets = targets ?? styleTargets
+        var changes: [PhotoID: StyleAssignment?] = [:]
+        for id in targets {
+            guard var assignment = assignments[id] else { continue }
+            assignment = StyleAssignment(photoID: id, styleID: assignment.styleID, strength: value)
+            changes[id] = assignment
+        }
+        guard !changes.isEmpty else { return }
+        if undoable {
+            commit(changes, actionName: "Change Strength")
+        } else {
+            write(changes)
+        }
+    }
+
+    /// Adjusts strength by a delta, clamped to 0...100 (Stronger / Weaker).
+    func nudgeStrength(by delta: Int) {
+        var changes: [PhotoID: StyleAssignment?] = [:]
+        for id in styleTargets {
+            guard let a = assignments[id] else { continue }
+            changes[id] = StyleAssignment(photoID: id, styleID: a.styleID, strength: a.strength + delta)
+        }
+        guard !changes.isEmpty else { return }
+        commit(changes, actionName: delta > 0 ? "Stronger" : "Weaker")
+    }
+
+    func beginStrengthDrag() {
+        guard strengthDragStart == nil else { return }
+        strengthDragStart = Dictionary(uniqueKeysWithValues: styleTargets.map { ($0, assignments[$0]) })
+    }
+
+    func endStrengthDrag() {
+        guard let start = strengthDragStart else { return }
+        strengthDragStart = nil
+        let changed = start.filter { assignments[$0.key] != $0.value }
+        guard !changed.isEmpty else { return }
+        registerUndo(restoring: changed, actionName: "Change Strength")
+    }
+
+    /// The strength shown in the panel (first target with a style).
+    var targetStrength: Int? {
+        styleTargets.sorted().compactMap { assignments[$0]?.strength }.first
+    }
+
+    var targetsHaveStyle: Bool { styleTargets.contains { assignments[$0] != nil } }
+
+    private func commit(_ changes: [PhotoID: StyleAssignment?], actionName: String) {
+        let previous = Dictionary(uniqueKeysWithValues: changes.keys.map { ($0, assignments[$0]) })
+        write(changes)
+        registerUndo(restoring: previous, actionName: actionName)
+    }
+
+    private func registerUndo(restoring previous: [PhotoID: StyleAssignment?], actionName: String) {
+        guard let undoManager else { return }
+        undoManager.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated { model.commit(previous, actionName: actionName) }
+        }
+        undoManager.setActionName(actionName)
+    }
+
+    private func write(_ changes: [PhotoID: StyleAssignment?]) {
+        for (id, assignment) in changes {
+            assignments[id] = assignment
+        }
+        session?.store.setAssignments(changes)
+    }
+
+    // MARK: Export (FR-021 to FR-027)
+
+    struct ExportPlan {
+        var photos: [Photo]
+        var exportCount: Int
+        var noStyleCount: Int
+        var unreadableCount: Int
+    }
+
+    /// The selected photos (or the viewed photo), in grid order.
+    var exportPlan: ExportPlan {
+        let targets = styleTargets
+        let selected = photos.filter { targets.contains($0.fileName) }
+        let unreadable = selected.filter { $0.loadState == .unreadable }.count
+        let styled = selected.filter { $0.loadState != .unreadable && (assignments[$0.fileName].map { catalog.contains($0.styleID) } ?? false) }.count
+        return ExportPlan(photos: selected, exportCount: styled, noStyleCount: selected.count - styled - unreadable, unreadableCount: unreadable)
+    }
+
+    var isExporting: Bool { exportJob.map { !$0.state.isTerminal } ?? false }
+
+    var canExport: Bool { !isExporting && exportPlan.exportCount > 0 }
+
+    func beginExport() {
+        guard canExport else { return }
+        exportSheetShown = true
+    }
+
+    func chooseExportDestination(initial: URL?) -> URL? {
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.canCreateDirectories = true
+        panel.prompt = "Choose"
+        panel.message = "Choose where to save styled copies"
+        panel.directoryURL = initial
+        return panel.runModal() == .OK ? panel.url : nil
+    }
+
+    func startExport(to destination: URL, quality: Int, removeLocation: Bool) {
+        guard let folderURL, !isExporting else { return }
+        var settings = ExportSettings(jpegQuality: quality, removeLocation: removeLocation)
+        settings.destinationBookmark = try? BookmarkStore.makeBookmark(for: destination)
+        updateSettings { $0.exportDefaults = settings }
+        exportAccess = SecurityScopedAccess(destination)
+
+        let job = ExportJob.make(photos: exportPlan.photos, assignments: assignments, catalog: catalog,
+                                 settings: settings, destination: destination, sourceFolder: folderURL)
+        exportJob = job
+        let service = ExportService(renderer: renderer)
+        // The model lives as long as the app, so capturing it strongly is fine.
+        let model = self
+        exportTask = Task(priority: .utility) {
+            let final = await service.run(job) { update in
+                Task { @MainActor in
+                    guard model.exportJob?.id == update.id, model.exportJob?.state.isTerminal != true else { return }
+                    model.exportJob = update
+                }
+            }
+            model.exportJob = final
+            model.exportAccess = nil
+            model.exportSummaryShown = true
+        }
+    }
+
+    func cancelExport() {
+        exportTask?.cancel()
+        if var job = exportJob, job.state == .running {
+            job.state = .cancelling
+            exportJob = job
+        }
+    }
+
+    #if DEBUG
+    func debugApplyStyle(_ styleID: StyleID, to targets: Set<PhotoID>) {
+        applyStyle(styleID, to: targets)
+    }
+    #endif
+
+    // MARK: Settings
+
+    func saveSettings() {
+        dataStore.scheduleSave(settings, to: AppSettings.relativePath)
+    }
+
+    func updateSettings(_ body: (inout AppSettings) -> Void) {
+        body(&settings)
+        saveSettings()
+    }
+}

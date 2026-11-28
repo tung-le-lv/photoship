@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://photoship.local/schemas/style-definition-v1.json",
+  "title": "Photoship style definition",
+  "description": "One built-in style. Color and tone adjustments are applied in the fixed order listed in research R6 and baked into a 64^3 LUT. Effects are applied after the LUT, sized relative to the image so preview and export match. Every field except id, name, description, sortIndex and kind is optional; an omitted adjustment is the identity.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "name", "description", "sortIndex", "kind"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "not": { "const": "original" },
+      "description": "Stable identifier. Used in export file names, so changing it is a breaking change."
+    },
+    "name": { "type": "string", "minLength": 1, "maxLength": 24 },
+    "description": { "type": "string", "minLength": 1, "maxLength": 80 },
+    "sortIndex": { "type": "integer", "minimum": 0 },
+    "kind": { "enum": ["color", "monochrome"] },
+    "adjustments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "temperature": { "type": "number", "minimum": -100, "maximum": 100, "description": "Relative warm (+) / cool (-) shift." },
+        "tint": { "type": "number", "minimum": -100, "maximum": 100, "description": "Magenta (+) / green (-) shift." },
+        "exposure": { "type": "number", "minimum": -2, "maximum": 2, "description": "Exposure change in EV." },
+        "contrast": { "type": "number", "minimum": -100, "maximum": 100 },
+        "toneCurve": {
+          "type": "array",
+          "description": "Five [x, y] control points in 0..1, x strictly increasing. Applied to luminance.",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "blackLift": { "type": "number", "minimum": 0, "maximum": 0.3, "description": "Raises the black point (faded look)." },
+        "highlightRolloff": { "type": "number", "minimum": 0, "maximum": 1, "description": "Softens the approach to white." },
+        "channelMix": {
+          "type": "array",
+          "description": "3x3 row-major RGB mixing matrix. For kind=monochrome only the first row is used, as luminance weights.",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": { "type": "number", "minimum": -2, "maximum": 2 }
+        },
+        "saturation": { "type": "number", "minimum": -100, "maximum": 100, "description": "Ignored for kind=monochrome." },
+        "vibrance": { "type": "number", "minimum": -100, "maximum": 100, "description": "Ignored for kind=monochrome." },
+        "splitTone": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shadowHue": { "type": "number", "minimum": 0, "maximum": 360 },
+            "shadowAmount": { "type": "number", "minimum": 0, "maximum": 1 },
+            "highlightHue": { "type": "number", "minimum": 0, "maximum": 360 },
+            "highlightAmount": { "type": "number", "minimum": 0, "maximum": 1 },
+            "balance": { "type": "number", "minimum": -1, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["amount"],
+          "properties": {
+            "amount": { "type": "number", "minimum": 0, "maximum": 1 },
+            "size": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5, "description": "Grain size relative to the image's short edge." },
+            "seed": { "type": "integer", "minimum": 0, "default": 0, "description": "Fixed seed so output is deterministic (FR-017)." }
+          }
+        },
+        "vignette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["amount"],
+          "properties": {
+            "amount": { "type": "number", "minimum": 0, "maximum": 1 },
+            "radius": { "type": "number", "minimum": 0, "maximum": 1, "default": 0.75, "description": "Relative to half the image diagonal." }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schemaVersion": 1,
+      "id": "nostalgic",
+      "name": "Nostalgic",
+      "description": "Warm, slightly faded colors with soft highlights, like an old print.",
+      "sortIndex": 2,
+      "kind": "color",
+      "adjustments": {
+        "temperature": 18,
+        "blackLift": 0.08,
+        "highlightRolloff": 0.35,
+        "saturation": -15,
+        "splitTone": { "shadowHue": 190, "shadowAmount": 0.15, "highlightHue": 40, "highlightAmount": 0.2, "balance": 0.1 }
+      },
+      "effects": { "grain": { "amount": 0.25, "size": 0.4, "seed": 7 } }
+    }
+  ]
+}

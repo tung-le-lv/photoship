@@ -1,0 +1,18 @@
+# SwiftPM / Xcode
+.build/
+build/
+.swiftpm/
+DerivedData/
+Packages/
+*.xcuserstate
+xcuserdata/
+
+# Universal
+.DS_Store
+*.swp
+*.tmp
+.vscode/
+.idea/
+
+# Claude Code local settings
+.claude/settings.local.json

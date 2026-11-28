@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "natural",
+  "name": "Natural",
+  "description": "Gentle, accurate color with slightly lifted shadows.",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "contrast": -5,
+    "blackLift": 0.03,
+    "vibrance": 8
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "nostalgic",
+  "name": "Nostalgic",
+  "description": "Warm, slightly faded colors with soft highlights, like an old print.",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 18,
+    "contrast": -5,
+    "blackLift": 0.08,
+    "highlightRolloff": 0.35,
+    "saturation": -15,
+    "splitTone": { "shadowHue": 190, "shadowAmount": 0.15, "highlightHue": 40, "highlightAmount": 0.2, "balance": 0.1 }
+  },
+  "effects": {
+    "grain": { "amount": 0.25, "size": 0.4, "seed": 7 },
+    "vignette": { "amount": 0.2, "radius": 0.8 }
+  }
+}

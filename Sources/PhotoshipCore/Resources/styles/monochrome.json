@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "monochrome",
+  "name": "Monochrome",
+  "description": "Black and white with rich midtones.",
+  "sortIndex": 7,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": 15,
+    "channelMix": [0.30, 0.59, 0.11, 0.30, 0.59, 0.11, 0.30, 0.59, 0.11]
+  },
+  "effects": {
+    "grain": { "amount": 0.2, "size": 0.5, "seed": 3 }
+  }
+}

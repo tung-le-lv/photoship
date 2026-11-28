@@ -1,0 +1,93 @@
+import PhotoshipCore
+import SwiftUI
+
+/// Menu commands and shortcuts (contracts/ui-commands.md#menu-commands).
+struct AppCommands: Commands {
+    let model: AppModel
+
+    var body: some Commands {
+        CommandGroup(replacing: .newItem) {
+            Button("Open Folder…") { model.showOpenPanel() }
+                .keyboardShortcut("o")
+            Menu("Open Recent") {
+                ForEach(model.settings.recentFolders) { recent in
+                    let available = model.isAvailable(recent)
+                    Button(available ? recent.displayName : "\(recent.displayName) (unavailable)") {
+                        model.openRecent(recent)
+                    }
+                    .disabled(!available)
+                }
+                if !model.settings.recentFolders.isEmpty { Divider() }
+                Button("Clear Menu") { model.clearRecents() }
+                    .disabled(model.settings.recentFolders.isEmpty)
+            }
+            Divider()
+            Button("Export Selected…") { model.beginExport() }
+                .keyboardShortcut("e")
+                .disabled(!model.canExport)
+        }
+
+        // Select All (⌘A) is the standard Edit item, handled by the grid's collection view.
+        CommandGroup(after: .pasteboard) {
+            Button("Deselect All") { model.selection = [] }
+                .keyboardShortcut("a", modifiers: [.command, .shift])
+                .disabled(model.selection.isEmpty || model.viewedPhotoID != nil)
+        }
+
+        CommandGroup(after: .toolbar) {
+            Picker("Sort By", selection: Binding(get: { model.sortOrder }, set: { model.setSortOrder($0) })) {
+                ForEach(PhotoSortOrder.allCases, id: \.self) { Text($0.displayName).tag($0) }
+            }
+            .disabled(model.folderURL == nil)
+
+            Menu("Thumbnail Size") {
+                Button("Small") { model.setThumbnailSize(.small) }.keyboardShortcut("1")
+                Button("Medium") { model.setThumbnailSize(.medium) }.keyboardShortcut("2")
+                Button("Large") { model.setThumbnailSize(.large) }.keyboardShortcut("3")
+            }
+            .disabled(model.folderURL == nil)
+
+            Button(model.showStylePanel ? "Hide Style Panel" : "Show Style Panel") { model.showStylePanel.toggle() }
+                .keyboardShortcut("s", modifiers: [.command, .option])
+                .disabled(model.folderURL == nil)
+
+            Divider()
+            Button("Actual Size") { model.zoomMode = .actual }
+                .keyboardShortcut("0")
+                .disabled(model.viewedPhotoID == nil)
+            Button("Zoom to Fit") { model.zoomMode = .fit }
+                .keyboardShortcut("9")
+                .disabled(model.viewedPhotoID == nil)
+            Divider()
+        }
+
+        CommandMenu("Style") {
+            let hasTargets = !model.styleTargets.isEmpty
+            Button("Original") { model.removeStyle() }
+                .keyboardShortcut(.delete, modifiers: .command)
+                .disabled(!model.targetsHaveStyle)
+            Divider()
+            ForEach(Array(model.catalog.styles.enumerated()), id: \.element.id) { index, style in
+                let button = Button(style.name) { model.applyStyle(style.id) }.disabled(!hasTargets)
+                if index < 9 {
+                    button.keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .control)
+                } else {
+                    button
+                }
+            }
+            Divider()
+            Button("Stronger") { model.nudgeStrength(by: 10) }
+                .keyboardShortcut("]")
+                .disabled(!model.targetsHaveStyle)
+            Button("Weaker") { model.nudgeStrength(by: -10) }
+                .keyboardShortcut("[")
+                .disabled(!model.targetsHaveStyle)
+        }
+
+        #if DEBUG
+        CommandMenu("Debug") {
+            Button(model.showFPSOverlay ? "Hide FPS Overlay" : "Show FPS Overlay") { model.showFPSOverlay.toggle() }
+        }
+        #endif
+    }
+}
