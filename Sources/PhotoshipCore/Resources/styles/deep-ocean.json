@@ -3,8 +3,8 @@
   "id": "deep-ocean",
   "name": "Deep Ocean",
   "description": "Deep blues and teal water with rich contrast.",
-  "genre": "landscape",
-  "sortIndex": 5,
+  "genre": "vibrant",
+  "sortIndex": 3,
   "kind": "color",
   "adjustments": {
     "temperature": -20,

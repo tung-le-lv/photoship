@@ -3,8 +3,8 @@
   "id": "blue-hour",
   "name": "Blue Hour",
   "description": "Deep twilight blues just after sunset.",
-  "genre": "light",
-  "sortIndex": 1,
+  "genre": "cool",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "temperature": -35,

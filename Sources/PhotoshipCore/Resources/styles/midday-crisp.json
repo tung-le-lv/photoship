@@ -3,8 +3,8 @@
   "id": "midday-crisp",
   "name": "Midday Crisp",
   "description": "Crisp, punchy midday light with clean whites.",
-  "genre": "light",
-  "sortIndex": 3,
+  "genre": "natural",
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "temperature": -4,

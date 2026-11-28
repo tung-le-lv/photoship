@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "platinum",
+  "name": "Platinum Print",
+  "description": "Delicate warm-gray print with a long, soft tonal range.",
+  "genre": "toned",
+  "sortIndex": 3,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": -20,
+    "blackLift": 0.06,
+    "highlightRolloff": 0.6,
+    "splitTone": { "shadowHue": 30, "shadowAmount": 0.15, "highlightHue": 40, "highlightAmount": 0.2 }
+  }
+}

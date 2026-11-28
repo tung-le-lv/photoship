@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "y2k-digicam",
+  "name": "Y2K Digicam",
+  "description": "Early-2000s pocket camera: cool cast, punchy flash and crisp edges.",
+  "genre": "retro-camera",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -28,
+    "tint": -6,
+    "exposure": 0.3,
+    "contrast": 35,
+    "saturation": 10,
+    "splitTone": { "shadowHue": 215, "shadowAmount": 0.25 }
+  },
+  "effects": {
+    "grain": { "amount": 0.12, "size": 0.3, "seed": 21 }
+  }
+}

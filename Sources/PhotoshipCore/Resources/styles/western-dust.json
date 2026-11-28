@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "western-dust",
+  "name": "Western Dust",
+  "description": "Sun-baked frontier look: dusty orange, muted blues, wide contrast.",
+  "genre": "cinematic",
+  "sortIndex": 6,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 30,
+    "contrast": 25,
+    "channelMix": [1, 0, 0, 0, 1, 0, 0.1, 0.1, 0.8],
+    "saturation": -15,
+    "splitTone": { "highlightHue": 35, "highlightAmount": 0.3 },
+    "haze": { "amount": 0.1, "warmth": 0.8 }
+  }
+}

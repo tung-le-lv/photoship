@@ -3,8 +3,8 @@
   "id": "cross-process",
   "name": "Cross Process",
   "description": "Shifted, high-contrast colors with yellow highlights.",
-  "genre": "vintage",
-  "sortIndex": 4,
+  "genre": "color-film",
+  "sortIndex": 5,
   "kind": "color",
   "adjustments": {
     "tint": -10,

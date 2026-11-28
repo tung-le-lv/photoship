@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "warm-negative",
+  "name": "Warm Negative",
+  "description": "Portrait color-negative feel: warm skin, soft contrast, pastel greens.",
+  "genre": "color-film",
+  "sortIndex": 1,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 12,
+    "contrast": -12,
+    "blackLift": 0.03,
+    "highlightRolloff": 0.6,
+    "saturation": -8,
+    "splitTone": { "shadowHue": 180, "shadowAmount": 0.1, "highlightHue": 35, "highlightAmount": 0.2 }
+  },
+  "effects": {
+    "grain": { "amount": 0.15, "size": 0.4, "seed": 41 }
+  }
+}

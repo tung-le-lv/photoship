@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "tungsten-night",
+  "name": "Tungsten Night",
+  "description": "Cool tungsten film at night with glowing, haloed lights.",
+  "genre": "night-neon",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -35,
+    "tint": 5,
+    "contrast": 15,
+    "splitTone": { "highlightHue": 10, "highlightAmount": 0.3 }
+  },
+  "effects": {
+    "grain": { "amount": 0.2, "size": 0.5, "seed": 33 },
+    "glow": { "amount": 0.45, "radius": 0.4, "threshold": 0.6 }
+  }
+}

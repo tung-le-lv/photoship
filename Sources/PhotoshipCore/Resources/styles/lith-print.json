@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "lith-print",
+  "name": "Lith Print",
+  "description": "Hard, grainy print with warm peach midtones and inky blacks.",
+  "genre": "toned",
+  "sortIndex": 5,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": 40,
+    "toneCurve": [[0, 0], [0.3, 0.12], [0.55, 0.55], [0.8, 0.9], [1, 1]],
+    "splitTone": { "shadowHue": 20, "shadowAmount": 0.3, "highlightHue": 30, "highlightAmount": 0.35 }
+  },
+  "effects": {
+    "grain": { "amount": 0.35, "size": 0.55, "seed": 53 }
+  }
+}

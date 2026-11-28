@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "sun-bleached",
+  "name": "Sun-Bleached",
+  "description": "Faded summer print: washed-out highlights, cyan-tinged shadows.",
+  "genre": "matte",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "exposure": 0.3,
+    "contrast": -30,
+    "blackLift": 0.12,
+    "highlightRolloff": 0.3,
+    "saturation": -35,
+    "splitTone": { "shadowHue": 185, "shadowAmount": 0.3, "highlightHue": 45, "highlightAmount": 0.15 }
+  }
+}

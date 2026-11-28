@@ -65,7 +65,17 @@ denylist) still apply.
 `golden-hour`, `monochrome`, `sepia`) never change id, adjustments or effects (FR-005). Only
 `schemaVersion`, `genre` and `sortIndex` are edited in their files.
 
-**All 56 style ids by genre** (`genre`: ids in `sortIndex` order):
+> **Superseded after implementation.** The app is about photographic *styles*, so the styles
+> were regrouped by look instead of by photo subject, and 29 aesthetics were added (85 in all).
+> The `genre` field and `genres.json` keep their names, but now hold 14 aesthetic families:
+> `natural` Clean & Natural, `vibrant` Vibrant & Bold, `bright-airy` Bright & Airy, `soft-dreamy`
+> Soft & Dreamy, `warm` Warm & Golden, `cool` Cool & Icy, `moody` Dark & Moody, `matte` Matte &
+> Faded, `color-film` Color Film, `retro-camera` Retro Cameras, `cinematic` Cinematic,
+> `night-neon` Night & Neon, `black-white` Black & White, `toned` Toned & Alt Process. Style ids
+> are unchanged, so saved assignments and favorites still resolve. The current id-by-family
+> list is `StyleCatalogTests.expectedByGenre`. The table below is the original feature 002 list.
+
+**All 56 style ids by genre (feature 002)** (`genre`: ids in `sortIndex` order):
 
 | Genre | Style ids |
 |---|---|

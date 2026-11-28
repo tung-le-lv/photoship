@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "dark-academia",
+  "name": "Dark Academia",
+  "description": "Brooding browns and amber light, like a library at dusk.",
+  "genre": "moody",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 20,
+    "exposure": -0.3,
+    "contrast": 15,
+    "saturation": -30,
+    "splitTone": { "shadowHue": 25, "shadowAmount": 0.35, "highlightHue": 40, "highlightAmount": 0.2 }
+  },
+  "effects": {
+    "grain": { "amount": 0.15, "size": 0.5, "seed": 23 },
+    "vignette": { "amount": 0.4 }
+  }
+}

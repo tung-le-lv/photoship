@@ -3,8 +3,8 @@
   "id": "faded-print",
   "name": "Faded Print",
   "description": "A soft, faded print with lifted blacks.",
-  "genre": "vintage",
-  "sortIndex": 1,
+  "genre": "matte",
+  "sortIndex": 3,
   "kind": "color",
   "adjustments": { "temperature": 6, "contrast": -20, "blackLift": 0.15, "highlightRolloff": 0.4, "saturation": -30 }
 }

@@ -3,8 +3,8 @@
   "id": "desert-warm",
   "name": "Desert Warm",
   "description": "Sun-baked earth tones and warm sand.",
-  "genre": "landscape",
-  "sortIndex": 2,
+  "genre": "warm",
+  "sortIndex": 6,
   "kind": "color",
   "adjustments": {
     "temperature": 25,

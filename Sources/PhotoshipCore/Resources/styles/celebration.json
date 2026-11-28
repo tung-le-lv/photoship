@@ -3,8 +3,8 @@
   "id": "celebration",
   "name": "Celebration",
   "description": "Lively, saturated party color with sparkle.",
-  "genre": "wedding",
-  "sortIndex": 2,
+  "genre": "vibrant",
+  "sortIndex": 4,
   "kind": "color",
   "adjustments": { "tint": 6, "exposure": 0.1, "contrast": 15, "saturation": 15, "vibrance": 30 },
   "effects": {

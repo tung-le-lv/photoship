@@ -3,8 +3,8 @@
   "id": "autumn-gold",
   "name": "Autumn Gold",
   "description": "Fiery oranges and golden foliage.",
-  "genre": "landscape",
-  "sortIndex": 3,
+  "genre": "warm",
+  "sortIndex": 4,
   "kind": "color",
   "adjustments": {
     "temperature": 18,

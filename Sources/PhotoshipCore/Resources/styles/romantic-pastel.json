@@ -3,8 +3,8 @@
   "id": "romantic-pastel",
   "name": "Romantic Pastel",
   "description": "Soft pastels and a dreamy glow.",
-  "genre": "wedding",
-  "sortIndex": 0,
+  "genre": "soft-dreamy",
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "tint": 8,

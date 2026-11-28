@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "two-strip",
+  "name": "Two-Strip Color",
+  "description": "Early cinema color: red-orange and blue-green, no true yellows.",
+  "genre": "cinematic",
+  "sortIndex": 5,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 5,
+    "contrast": 15,
+    "channelMix": [1, 0, 0, 0, 0.55, 0.45, 0, 0.55, 0.45],
+    "saturation": 10
+  }
+}

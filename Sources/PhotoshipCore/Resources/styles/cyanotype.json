@@ -3,8 +3,8 @@
   "id": "cyanotype",
   "name": "Cyanotype",
   "description": "Deep blue print in the style of a blueprint.",
-  "genre": "black-white",
-  "sortIndex": 5,
+  "genre": "toned",
+  "sortIndex": 1,
   "kind": "monochrome",
   "adjustments": {
     "contrast": 10,

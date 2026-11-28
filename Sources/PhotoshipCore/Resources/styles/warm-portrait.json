@@ -3,8 +3,8 @@
   "id": "warm-portrait",
   "name": "Warm Portrait",
   "description": "Warm, glowing skin tones with gentle contrast.",
-  "genre": "portrait",
-  "sortIndex": 1,
+  "genre": "warm",
+  "sortIndex": 2,
   "kind": "color",
   "adjustments": {
     "temperature": 14,

@@ -3,8 +3,8 @@
   "id": "low-key",
   "name": "Low-Key",
   "description": "Dark and dramatic, light only where it matters.",
-  "genre": "portrait",
-  "sortIndex": 5,
+  "genre": "moody",
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "exposure": -0.6,

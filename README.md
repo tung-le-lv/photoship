@@ -12,10 +12,11 @@ with the original, Esc or Close to go back). See [specs/003-timeline-gallery](sp
 
 ## Styles
 
-56 built-in styles in 12 photography genres: Everyday, Portrait, Landscape & Nature, Street &
-Urban, Light & Time of Day, Cinematic, Vintage & Film Era, Black & White, Food & Product,
-Wedding & Events, Travel & Seasons, and Matte & Minimal. In the style panel (⌥⌘S) you can search
-styles, collapse genres, and star favorites. The first nine favorites get ⌃1–⌃9. Styles are JSON
+85 built-in photographic styles, grouped by look into 14 families: Clean & Natural, Vibrant &
+Bold, Bright & Airy, Soft & Dreamy, Warm & Golden, Cool & Icy, Dark & Moody, Matte & Faded,
+Color Film, Retro Cameras, Cinematic, Night & Neon, Black & White, and Toned & Alt Process
+(sepia, cyanotype, selenium, platinum, tintype, lith, duotone and infrared). In the style panel
+(⌥⌘S) you can search styles, collapse families, and star favorites. The first nine favorites get ⌃1–⌃9. Styles are JSON
 files in `Sources/PhotoshipCore/Resources/styles/` (see
 [specs/002-genre-style-library](specs/002-genre-style-library/spec.md)).
 

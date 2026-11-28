@@ -3,8 +3,8 @@
   "id": "alpine-clear",
   "name": "Alpine Clear",
   "description": "Crisp, clear air with cool blue skies.",
-  "genre": "landscape",
-  "sortIndex": 1,
+  "genre": "natural",
+  "sortIndex": 2,
   "kind": "color",
   "adjustments": {
     "temperature": -10,

@@ -3,8 +3,8 @@
   "id": "sepia",
   "name": "Sepia",
   "description": "Warm brown toned black and white.",
-  "genre": "black-white",
-  "sortIndex": 1,
+  "genre": "toned",
+  "sortIndex": 0,
   "kind": "monochrome",
   "adjustments": {
     "contrast": 5,

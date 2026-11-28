@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "soft-beige",
+  "name": "Soft Beige",
+  "description": "Calm neutral beige tones with gentle contrast and soft warmth.",
+  "genre": "bright-airy",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 10,
+    "tint": 3,
+    "exposure": 0.15,
+    "contrast": -20,
+    "blackLift": 0.05,
+    "saturation": -40,
+    "splitTone": { "shadowHue": 35, "shadowAmount": 0.15, "highlightHue": 40, "highlightAmount": 0.15 }
+  }
+}

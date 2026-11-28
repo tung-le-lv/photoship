@@ -3,8 +3,8 @@
   "id": "spring-bloom",
   "name": "Spring Bloom",
   "description": "Fresh pastel greens and blossom pinks.",
-  "genre": "travel",
-  "sortIndex": 2,
+  "genre": "soft-dreamy",
+  "sortIndex": 3,
   "kind": "color",
   "adjustments": {
     "tint": 10,

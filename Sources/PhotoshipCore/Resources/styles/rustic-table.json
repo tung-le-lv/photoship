@@ -3,8 +3,8 @@
   "id": "rustic-table",
   "name": "Rustic Table",
   "description": "Warm wood tones and dark, rustic mood.",
-  "genre": "food",
-  "sortIndex": 1,
+  "genre": "moody",
+  "sortIndex": 2,
   "kind": "color",
   "adjustments": {
     "temperature": 20,

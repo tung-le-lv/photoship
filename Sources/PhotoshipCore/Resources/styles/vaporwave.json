@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "vaporwave",
+  "name": "Vaporwave",
+  "description": "Retro-digital magenta and cyan, saturated and dreamy.",
+  "genre": "night-neon",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "tint": 20,
+    "contrast": 10,
+    "saturation": 25,
+    "splitTone": { "shadowHue": 190, "shadowAmount": 0.5, "highlightHue": 310, "highlightAmount": 0.45 }
+  },
+  "effects": {
+    "glow": { "amount": 0.2 }
+  }
+}

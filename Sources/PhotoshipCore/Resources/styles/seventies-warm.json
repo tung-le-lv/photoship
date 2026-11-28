@@ -3,8 +3,8 @@
   "id": "seventies-warm",
   "name": "Seventies Warm",
   "description": "Warm, golden 70s film tones.",
-  "genre": "vintage",
-  "sortIndex": 2,
+  "genre": "color-film",
+  "sortIndex": 4,
   "kind": "color",
   "adjustments": {
     "temperature": 28,

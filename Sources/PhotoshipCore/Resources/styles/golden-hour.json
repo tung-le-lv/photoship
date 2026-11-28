@@ -3,7 +3,7 @@
   "id": "golden-hour",
   "name": "Golden Hour",
   "description": "Warm amber tones and boosted warm colors.",
-  "genre": "light",
+  "genre": "warm",
   "sortIndex": 0,
   "kind": "color",
   "adjustments": {

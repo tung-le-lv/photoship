@@ -3,8 +3,8 @@
   "id": "rainy-city",
   "name": "Rainy City",
   "description": "Cool, wet and quiet with a light haze.",
-  "genre": "street",
-  "sortIndex": 4,
+  "genre": "cool",
+  "sortIndex": 3,
   "kind": "color",
   "adjustments": {
     "temperature": -24,

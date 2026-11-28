@@ -4,7 +4,7 @@
   "name": "Silver Tone",
   "description": "Cool, silvery toned black and white.",
   "genre": "black-white",
-  "sortIndex": 4,
+  "sortIndex": 3,
   "kind": "monochrome",
   "adjustments": {
     "contrast": 15,

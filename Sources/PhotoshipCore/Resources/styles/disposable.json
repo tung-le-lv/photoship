@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "id": "disposable",
+  "name": "Disposable Camera",
+  "description": "One-time-use camera: flash-bright, slightly green, grainy.",
+  "genre": "retro-camera",
+  "sortIndex": 1,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 8,
+    "tint": -12,
+    "exposure": 0.2,
+    "contrast": 20,
+    "blackLift": 0.05,
+    "saturation": 5
+  },
+  "effects": {
+    "grain": { "amount": 0.35, "size": 0.6, "seed": 44 },
+    "vignette": { "amount": 0.25 }
+  }
+}

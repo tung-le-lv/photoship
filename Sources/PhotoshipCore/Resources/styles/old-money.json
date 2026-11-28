@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "old-money",
+  "name": "Old Money",
+  "description": "Quiet, rich warmth: muted greens, creamy highlights, deep shadows.",
+  "genre": "warm",
+  "sortIndex": 7,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 15,
+    "contrast": 10,
+    "highlightRolloff": 0.4,
+    "saturation": -15,
+    "splitTone": { "shadowHue": 100, "shadowAmount": 0.2, "highlightHue": 45, "highlightAmount": 0.25 }
+  },
+  "effects": {
+    "vignette": { "amount": 0.2 }
+  }
+}

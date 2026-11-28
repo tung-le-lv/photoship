@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "id": "infrared-color",
+  "name": "Infrared Color",
+  "description": "False-color infrared: foliage turns pink-red, skies stay blue.",
+  "genre": "toned",
+  "sortIndex": 7,
+  "kind": "color",
+  "adjustments": {
+    "contrast": 15,
+    "channelMix": [0.1, 1.0, -0.1, 0.9, 0.1, 0, -0.1, 0.1, 1.0],
+    "saturation": 20
+  }
+}

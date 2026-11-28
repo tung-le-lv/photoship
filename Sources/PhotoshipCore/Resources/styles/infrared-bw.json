@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "infrared-bw",
+  "name": "Infrared B&W",
+  "description": "Glowing white foliage and dark skies, like infrared film.",
+  "genre": "black-white",
+  "sortIndex": 5,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": 30,
+    "channelMix": [-0.4, 1.8, -0.4, 0, 1, 0, 0, 0, 1]
+  },
+  "effects": {
+    "grain": { "amount": 0.15, "size": 0.5, "seed": 51 },
+    "glow": { "amount": 0.35, "threshold": 0.7 }
+  }
+}

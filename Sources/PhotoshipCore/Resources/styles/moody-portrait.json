@@ -3,8 +3,8 @@
   "id": "moody-portrait",
   "name": "Moody Portrait",
   "description": "Dark, muted and dramatic with deep shadows.",
-  "genre": "portrait",
-  "sortIndex": 3,
+  "genre": "moody",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "exposure": -0.25,

@@ -3,8 +3,8 @@
   "id": "expired-film",
   "name": "Expired Film",
   "description": "Aged film with magenta casts and heavy grain.",
-  "genre": "vintage",
-  "sortIndex": 5,
+  "genre": "color-film",
+  "sortIndex": 6,
   "kind": "color",
   "adjustments": {
     "temperature": 10,

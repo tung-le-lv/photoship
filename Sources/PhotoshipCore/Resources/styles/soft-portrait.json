@@ -3,7 +3,7 @@
   "id": "soft-portrait",
   "name": "Soft Portrait",
   "description": "Low contrast, flattering skin tones and muted backgrounds.",
-  "genre": "portrait",
+  "genre": "soft-dreamy",
   "sortIndex": 0,
   "kind": "color",
   "adjustments": {

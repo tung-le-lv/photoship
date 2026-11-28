@@ -3,8 +3,8 @@
   "id": "clean-product",
   "name": "Clean Product",
   "description": "Neutral, clean whites for product shots.",
-  "genre": "food",
-  "sortIndex": 2,
+  "genre": "natural",
+  "sortIndex": 4,
   "kind": "color",
   "adjustments": { "temperature": -2, "exposure": 0.25, "contrast": 12, "highlightRolloff": 0.1, "saturation": -5 }
 }

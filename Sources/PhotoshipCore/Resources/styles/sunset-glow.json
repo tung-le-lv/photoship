@@ -3,8 +3,8 @@
   "id": "sunset-glow",
   "name": "Sunset Glow",
   "description": "Warm pinks and oranges with a soft glow.",
-  "genre": "light",
-  "sortIndex": 2,
+  "genre": "warm",
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "temperature": 22,

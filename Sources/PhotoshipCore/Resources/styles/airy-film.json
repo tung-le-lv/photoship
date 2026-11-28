@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "airy-film",
+  "name": "Airy Film",
+  "description": "Bright, cool, low-contrast film with soft cyan-green shadows.",
+  "genre": "bright-airy",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -5,
+    "exposure": 0.35,
+    "contrast": -25,
+    "blackLift": 0.06,
+    "highlightRolloff": 0.5,
+    "saturation": -20,
+    "splitTone": { "shadowHue": 170, "shadowAmount": 0.25 }
+  }
+}

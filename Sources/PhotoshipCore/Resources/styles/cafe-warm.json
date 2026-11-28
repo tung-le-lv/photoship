@@ -3,7 +3,7 @@
   "id": "cafe-warm",
   "name": "Café Warm",
   "description": "Cozy, warm café light with a soft glow.",
-  "genre": "food",
+  "genre": "warm",
   "sortIndex": 3,
   "kind": "color",
   "adjustments": {

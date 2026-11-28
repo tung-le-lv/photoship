@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "indie-flash",
+  "name": "Indie Flash",
+  "description": "Direct-flash party look: bright faces, dark backgrounds, hard contrast.",
+  "genre": "retro-camera",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 5,
+    "exposure": 0.2,
+    "contrast": 45,
+    "toneCurve": [[0, 0], [0.25, 0.12], [0.5, 0.5], [0.75, 0.85], [1, 1]],
+    "saturation": -10
+  },
+  "effects": {
+    "grain": { "amount": 0.2, "size": 0.4, "seed": 22 },
+    "vignette": { "amount": 0.35 }
+  }
+}

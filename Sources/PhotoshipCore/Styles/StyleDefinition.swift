@@ -23,7 +23,7 @@ public struct StyleDefinition: Codable, Sendable, Equatable {
     public var adjustments: ColorAdjustments?
     public var effects: SpatialEffects?
 
-    public init(id: StyleID, name: String, description: String, genre: GenreID = "everyday", sortIndex: Int,
+    public init(id: StyleID, name: String, description: String, genre: GenreID = "natural", sortIndex: Int,
                 kind: StyleKind = .color, adjustments: ColorAdjustments? = nil, effects: SpatialEffects? = nil) {
         schemaVersion = Self.currentSchemaVersion
         self.id = id

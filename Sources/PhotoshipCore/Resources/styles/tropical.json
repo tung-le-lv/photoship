@@ -3,8 +3,8 @@
   "id": "tropical",
   "name": "Tropical",
   "description": "Turquoise water and lush, saturated greens.",
-  "genre": "travel",
-  "sortIndex": 0,
+  "genre": "vibrant",
+  "sortIndex": 2,
   "kind": "color",
   "adjustments": {
     "temperature": 5,

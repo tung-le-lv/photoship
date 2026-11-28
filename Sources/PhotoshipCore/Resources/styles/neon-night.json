@@ -3,8 +3,8 @@
   "id": "neon-night",
   "name": "Neon Night",
   "description": "Vivid magenta and violet night lights that glow.",
-  "genre": "street",
-  "sortIndex": 3,
+  "genre": "night-neon",
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "tint": 12,

@@ -3,8 +3,8 @@
   "id": "harvest",
   "name": "Harvest",
   "description": "Rich golden harvest tones and warm earth.",
-  "genre": "travel",
-  "sortIndex": 3,
+  "genre": "warm",
+  "sortIndex": 5,
   "kind": "color",
   "adjustments": {
     "temperature": 24,

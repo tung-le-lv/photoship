@@ -21,8 +21,10 @@ import Testing
     }
 
     @Test func matchesGenreName() {
-        let portrait = ids("portrait")
-        for style in catalog.styles(in: "portrait") { #expect(portrait.contains(style.id)) }
+        // "Dark & Moody": every style in the family matches, even without "moody" in its own text.
+        let moody = ids("moody")
+        #expect(!catalog.styles(in: "moody").isEmpty)
+        for style in catalog.styles(in: "moody") { #expect(moody.contains(style.id)) }
     }
 
     @Test func matchesDescriptionWords() {
@@ -39,6 +41,6 @@ import Testing
     @Test func noMatchIsEmptyAndHidesGenres() {
         #expect(StyleSearch.sections(in: catalog, query: "zzzz").isEmpty)
         let sections = StyleSearch.sections(in: catalog, query: "cyanotype")
-        #expect(sections.map(\.genre.id) == ["black-white"])
+        #expect(sections.map(\.genre.id) == ["toned"])
     }
 }

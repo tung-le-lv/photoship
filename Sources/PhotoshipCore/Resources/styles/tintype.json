@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "tintype",
+  "name": "Tintype",
+  "description": "Wet-plate portrait: dark, metallic, blue-sensitive, heavy vignette.",
+  "genre": "toned",
+  "sortIndex": 4,
+  "kind": "monochrome",
+  "adjustments": {
+    "exposure": -0.2,
+    "contrast": 35,
+    "channelMix": [0.1, 0.3, 0.6, 0, 1, 0, 0, 0, 1],
+    "splitTone": { "shadowHue": 30, "shadowAmount": 0.2 }
+  },
+  "effects": {
+    "grain": { "amount": 0.3, "size": 0.5, "seed": 52 },
+    "vignette": { "amount": 0.6 }
+  }
+}

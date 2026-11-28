@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "pastel-whimsy",
+  "name": "Pastel Whimsy",
+  "description": "Storybook pastels: candy pinks and butter yellows.",
+  "genre": "cinematic",
+  "sortIndex": 8,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 8,
+    "exposure": 0.1,
+    "contrast": -10,
+    "blackLift": 0.06,
+    "saturation": 10,
+    "splitTone": { "shadowHue": 330, "shadowAmount": 0.25, "highlightHue": 50, "highlightAmount": 0.3 }
+  }
+}

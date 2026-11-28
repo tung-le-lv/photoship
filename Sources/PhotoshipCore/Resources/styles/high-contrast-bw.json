@@ -4,7 +4,7 @@
   "name": "High-Contrast B&W",
   "description": "Punchy black and white with deep blacks.",
   "genre": "black-white",
-  "sortIndex": 2,
+  "sortIndex": 1,
   "kind": "monochrome",
   "adjustments": {
     "contrast": 50,

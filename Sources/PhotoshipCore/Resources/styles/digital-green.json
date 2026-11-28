@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "digital-green",
+  "name": "Digital Green",
+  "description": "Cold, green-tinted sci-fi look with steely contrast.",
+  "genre": "cinematic",
+  "sortIndex": 7,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -10,
+    "tint": -30,
+    "contrast": 25,
+    "saturation": -25,
+    "splitTone": { "shadowHue": 140, "shadowAmount": 0.4, "highlightHue": 100, "highlightAmount": 0.15 }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "id": "duotone",
+  "name": "Duotone",
+  "description": "Graphic two-color print: navy shadows, coral highlights.",
+  "genre": "toned",
+  "sortIndex": 6,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": 20,
+    "splitTone": { "shadowHue": 225, "shadowAmount": 0.9, "highlightHue": 15, "highlightAmount": 0.8 }
+  }
+}

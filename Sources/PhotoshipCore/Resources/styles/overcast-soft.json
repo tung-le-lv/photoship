@@ -3,8 +3,8 @@
   "id": "overcast-soft",
   "name": "Overcast Soft",
   "description": "Soft, even light like a cloudy day.",
-  "genre": "light",
-  "sortIndex": 4,
+  "genre": "bright-airy",
+  "sortIndex": 5,
   "kind": "color",
   "adjustments": {
     "temperature": 6,

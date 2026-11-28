@@ -3,8 +3,8 @@
   "id": "noir-film",
   "name": "Noir Film",
   "description": "Hard black and white with deep shadows, like film noir.",
-  "genre": "cinematic",
-  "sortIndex": 1,
+  "genre": "black-white",
+  "sortIndex": 4,
   "kind": "monochrome",
   "adjustments": {
     "contrast": 40,

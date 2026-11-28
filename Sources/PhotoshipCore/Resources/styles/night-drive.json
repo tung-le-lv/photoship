@@ -3,8 +3,8 @@
   "id": "night-drive",
   "name": "Night Drive",
   "description": "Moody blue and violet night tones with glowing lights.",
-  "genre": "cinematic",
-  "sortIndex": 4,
+  "genre": "night-neon",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "temperature": -25,

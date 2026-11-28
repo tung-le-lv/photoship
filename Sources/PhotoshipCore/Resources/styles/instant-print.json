@@ -3,8 +3,8 @@
   "id": "instant-print",
   "name": "Instant Print",
   "description": "An instant-camera print: soft, cyan shadows, creamy whites.",
-  "genre": "vintage",
-  "sortIndex": 3,
+  "genre": "retro-camera",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "contrast": -8,

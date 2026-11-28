@@ -3,8 +3,8 @@
   "id": "lush-green",
   "name": "Lush Green",
   "description": "Rich, vibrant foliage and fresh greens.",
-  "genre": "landscape",
-  "sortIndex": 0,
+  "genre": "vibrant",
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "contrast": 10,

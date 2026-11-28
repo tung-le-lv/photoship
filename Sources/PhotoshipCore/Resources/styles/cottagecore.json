@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "cottagecore",
+  "name": "Cottagecore",
+  "description": "Soft, sunlit pastoral greens with a warm, dreamy haze.",
+  "genre": "soft-dreamy",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 12,
+    "contrast": -15,
+    "vibrance": 15,
+    "splitTone": { "highlightHue": 50, "highlightAmount": 0.2 },
+    "haze": { "amount": 0.15, "warmth": 0.6 }
+  },
+  "effects": {
+    "glow": { "amount": 0.25, "threshold": 0.75 }
+  }
+}

@@ -4,7 +4,7 @@
   "name": "Muted Epic",
   "description": "Desaturated, dramatic grading for big scenes.",
   "genre": "cinematic",
-  "sortIndex": 3,
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "temperature": -8,

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "day-for-night",
+  "name": "Day for Night",
+  "description": "Daylight made to read as a moonlit night.",
+  "genre": "cinematic",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -45,
+    "exposure": -1.0,
+    "contrast": 15,
+    "saturation": -40,
+    "splitTone": { "shadowHue": 220, "shadowAmount": 0.4 }
+  },
+  "effects": {
+    "vignette": { "amount": 0.35 }
+  }
+}

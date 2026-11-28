@@ -3,8 +3,8 @@
   "id": "urban-teal",
   "name": "Urban Teal",
   "description": "Cool teal shadows and city tones.",
-  "genre": "street",
-  "sortIndex": 1,
+  "genre": "cool",
+  "sortIndex": 2,
   "kind": "color",
   "adjustments": {
     "temperature": -10,

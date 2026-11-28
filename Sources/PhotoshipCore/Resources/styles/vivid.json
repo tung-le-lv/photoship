@@ -3,8 +3,8 @@
   "id": "vivid",
   "name": "Vivid",
   "description": "High saturation and contrast for punchy, bright colors.",
-  "genre": "everyday",
-  "sortIndex": 1,
+  "genre": "vibrant",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "contrast": 25,

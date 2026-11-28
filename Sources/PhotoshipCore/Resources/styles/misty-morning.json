@@ -3,8 +3,8 @@
   "id": "misty-morning",
   "name": "Misty Morning",
   "description": "Soft atmospheric haze with gentle cool light.",
-  "genre": "landscape",
-  "sortIndex": 4,
+  "genre": "soft-dreamy",
+  "sortIndex": 2,
   "kind": "color",
   "adjustments": {
     "temperature": -10,

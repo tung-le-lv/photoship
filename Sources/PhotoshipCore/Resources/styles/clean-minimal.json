@@ -3,8 +3,8 @@
   "id": "clean-minimal",
   "name": "Clean Minimal",
   "description": "Bright, airy and nearly colorless for minimal scenes.",
-  "genre": "matte",
-  "sortIndex": 3,
+  "genre": "natural",
+  "sortIndex": 5,
   "kind": "color",
   "adjustments": { "temperature": -2, "exposure": 0.2, "contrast": 5, "highlightRolloff": 0.2, "saturation": -45 }
 }

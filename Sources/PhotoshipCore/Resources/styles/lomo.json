@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "lomo",
+  "name": "Lomo",
+  "description": "Toy-camera vibe: heavy vignette, saturated color, shifted tones.",
+  "genre": "retro-camera",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "contrast": 30,
+    "saturation": 35,
+    "splitTone": { "shadowHue": 200, "shadowAmount": 0.25, "highlightHue": 55, "highlightAmount": 0.25 }
+  },
+  "effects": {
+    "grain": { "amount": 0.2, "size": 0.5, "seed": 43 },
+    "vignette": { "amount": 0.7, "radius": 0.6 }
+  }
+}

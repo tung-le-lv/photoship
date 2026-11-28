@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 2,
+  "id": "selenium",
+  "name": "Selenium Tone",
+  "description": "Black-and-white print with cool purple-brown shadows.",
+  "genre": "toned",
+  "sortIndex": 2,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": 20,
+    "splitTone": { "shadowHue": 290, "shadowAmount": 0.35, "highlightHue": 40, "highlightAmount": 0.05 }
+  }
+}

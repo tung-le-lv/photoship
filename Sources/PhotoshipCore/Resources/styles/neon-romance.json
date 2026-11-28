@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "neon-romance",
+  "name": "Neon Romance",
+  "description": "Green-tinged shadows and red-hot highlights, late-night city film.",
+  "genre": "night-neon",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "exposure": -0.15,
+    "contrast": 20,
+    "saturation": 10,
+    "splitTone": { "shadowHue": 150, "shadowAmount": 0.5, "highlightHue": 355, "highlightAmount": 0.4 }
+  },
+  "effects": {
+    "grain": { "amount": 0.15, "size": 0.5, "seed": 32 },
+    "glow": { "amount": 0.3, "threshold": 0.65 }
+  }
+}

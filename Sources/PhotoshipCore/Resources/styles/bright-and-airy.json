@@ -3,8 +3,8 @@
   "id": "bright-and-airy",
   "name": "Bright & Airy",
   "description": "Light, airy and soft with a delicate glow.",
-  "genre": "portrait",
-  "sortIndex": 2,
+  "genre": "bright-airy",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "temperature": 4,

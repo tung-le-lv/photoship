@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "cool-negative",
+  "name": "Cool Negative",
+  "description": "Everyday color negative with cool greens and crisp highlights.",
+  "genre": "color-film",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -10,
+    "tint": -10,
+    "contrast": 10,
+    "saturation": 5,
+    "splitTone": { "shadowHue": 170, "shadowAmount": 0.3 }
+  },
+  "effects": {
+    "grain": { "amount": 0.15, "size": 0.45, "seed": 42 }
+  }
+}

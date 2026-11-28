@@ -28,26 +28,29 @@ import Testing
         }
     }
 
-    /// data-model.md: all 56 ids by genre (FR-001, FR-002, SC-001).
+    /// Every style id by aesthetic family (genres.json): feature 002's 56 styles plus the 29 added
+    /// after it, regrouped by look rather than by photo subject.
     static let expectedByGenre: [String: [String]] = [
-        "everyday": ["natural", "vivid"],
-        "portrait": ["soft-portrait", "warm-portrait", "bright-and-airy", "moody-portrait", "high-key", "low-key"],
-        "landscape": ["lush-green", "alpine-clear", "desert-warm", "autumn-gold", "misty-morning", "deep-ocean"],
-        "street": ["street-grit", "urban-teal", "concrete", "neon-night", "rainy-city"],
-        "light": ["golden-hour", "blue-hour", "sunset-glow", "midday-crisp", "overcast-soft"],
-        "cinematic": ["teal-and-orange", "noir-film", "silver-wash", "muted-epic", "night-drive"],
-        "vintage": ["nostalgic", "faded-print", "seventies-warm", "instant-print", "cross-process", "expired-film"],
-        "black-white": ["monochrome", "sepia", "high-contrast-bw", "soft-gray", "silver-tone", "cyanotype"],
-        "food": ["fresh-food", "rustic-table", "clean-product", "cafe-warm"],
-        "wedding": ["romantic-pastel", "ivory-elegance", "celebration"],
-        "travel": ["tropical", "winter-frost", "spring-bloom", "harvest"],
-        "matte": ["cool-matte", "warm-matte", "pastel-matte", "clean-minimal"],
+        "natural": ["natural", "midday-crisp", "alpine-clear", "fresh-food", "clean-product", "clean-minimal"],
+        "vibrant": ["vivid", "lush-green", "tropical", "deep-ocean", "celebration"],
+        "bright-airy": ["bright-and-airy", "high-key", "airy-film", "soft-beige", "ivory-elegance", "overcast-soft"],
+        "soft-dreamy": ["soft-portrait", "romantic-pastel", "misty-morning", "spring-bloom", "cottagecore"],
+        "warm": ["golden-hour", "sunset-glow", "warm-portrait", "cafe-warm", "autumn-gold", "harvest", "desert-warm", "old-money"],
+        "cool": ["blue-hour", "winter-frost", "urban-teal", "rainy-city"],
+        "moody": ["moody-portrait", "low-key", "rustic-table", "dark-academia", "street-grit", "concrete"],
+        "matte": ["cool-matte", "warm-matte", "pastel-matte", "faded-print", "sun-bleached"],
+        "color-film": ["nostalgic", "warm-negative", "cool-negative", "slide-film", "seventies-warm", "cross-process", "expired-film"],
+        "retro-camera": ["instant-print", "disposable", "lomo", "y2k-digicam", "indie-flash"],
+        "cinematic": ["teal-and-orange", "muted-epic", "silver-wash", "bleach-bypass", "day-for-night", "two-strip", "western-dust", "digital-green", "pastel-whimsy"],
+        "night-neon": ["night-drive", "neon-night", "neon-romance", "tungsten-night", "vaporwave"],
+        "black-white": ["monochrome", "high-contrast-bw", "soft-gray", "silver-tone", "noir-film", "infrared-bw"],
+        "toned": ["sepia", "cyanotype", "selenium", "platinum", "tintype", "lith-print", "duotone", "infrared-color"],
     ]
 
     @Test func libraryCoversEveryGenre() {
         let catalog = StyleCatalog.bundled
-        #expect(catalog.styles.count >= 56)
-        #expect(catalog.genres.count >= 12)
+        #expect(catalog.styles.count >= 85)
+        #expect(catalog.genres.count >= 14)
         for genre in catalog.genres {
             #expect(catalog.styles(in: genre.id).count >= 2, "\(genre.id) has fewer than 2 styles")
         }
@@ -63,9 +66,9 @@ import Testing
 
     @Test func genresLoadFromGenresFile() throws {
         let genres = StyleCatalog.bundled.genres
-        #expect(genres.first?.id == "everyday")
+        #expect(genres.first?.id == "natural")
         #expect(genres.map(\.order) == genres.map(\.order).sorted())
-        #expect(StyleCatalog.bundled.genre(of: "sepia")?.id == "black-white")
+        #expect(StyleCatalog.bundled.genre(of: "sepia")?.id == "toned")
     }
 
     @Test func everyBundledFileValidatesStrictly() throws {

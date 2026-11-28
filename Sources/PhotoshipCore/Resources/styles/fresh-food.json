@@ -3,8 +3,8 @@
   "id": "fresh-food",
   "name": "Fresh Food",
   "description": "Bright, appetizing color for fresh food.",
-  "genre": "food",
-  "sortIndex": 0,
+  "genre": "natural",
+  "sortIndex": 3,
   "kind": "color",
   "adjustments": { "temperature": 4, "exposure": 0.15, "contrast": 10, "saturation": 8, "vibrance": 25 }
 }
