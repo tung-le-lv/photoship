@@ -32,8 +32,9 @@ Removing a photo's style (back to the original) is one undoable action, offered 
 - The photo shows on its own; the file-details bar along the bottom was removed.
 - **‹ ›** round buttons on the photo's left and right edges (shown while the pointer is over the
   photo, hidden at the first and last photo) go to the previous and next photo, like ← →.
-- Top-right: **ⓘ** shows or hides the **Info** panel (also View ▸ Show Info, ⌘I), and a round
-  **✕** returns to the grid, like Esc and Back to Grid.
+- Top-right: a round **✕** returns to the grid, like Esc and Back to Grid; **ⓘ** under it opens
+  the **Info** panel (also View ▸ Show Info, ⌘I). While the panel is open ⓘ is hidden; the
+  panel's own ✕ or ⌘I closes it.
 - **Info panel** (320 pt, on the right): the capture date and time in the photo's own time zone
   with its GMT offset; the camera, with ƒ-number, shutter, focal length and ISO, and the lens; the
   file name with megapixels, dimensions, format and size; the style applied and its strength; the

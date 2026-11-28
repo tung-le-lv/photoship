@@ -32,13 +32,13 @@ struct PhotoViewerView: View {
                         .padding()
                 }
                 navigationArrows
-                // ✕ on top, ⓘ under it.
+                // ✕ on top, ⓘ under it; ⓘ hides while the Info panel is open (the panel has its own ✕).
                 VStack(spacing: 8) {
                     CloseButton(help: "Back to grid (Esc)") { model.closeViewer() }
-                    RoundIconButton(systemImage: "info",
-                                    help: model.showInfoPanel ? "Hide info (⌘I)" : "Info (⌘I)",
-                                    accessibilityLabel: "Info") {
-                        withAnimation(.easeOut(duration: 0.2)) { model.showInfoPanel.toggle() }
+                    if !model.showInfoPanel {
+                        RoundIconButton(systemImage: "info", help: "Info (⌘I)", accessibilityLabel: "Info") {
+                            withAnimation(.easeOut(duration: 0.2)) { model.showInfoPanel = true }
+                        }
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
