@@ -65,6 +65,12 @@ public enum ImageLoader {
         return image
     }
 
+    /// The file's actual type (e.g. "public.heic"), from its header rather than its name.
+    public static func typeIdentifier(url: URL) -> String? {
+        guard let source = try? makeSource(url) else { return nil }
+        return CGImageSourceGetType(source) as String?
+    }
+
     /// Header-only properties (no pixel decode).
     public static func properties(url: URL) throws -> [CFString: Any] {
         let source = try makeSource(url)

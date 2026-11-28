@@ -27,10 +27,11 @@ public final class RenderContext: @unchecked Sendable {
         }
     }
 
-    /// Renders to an 8-bit CGImage in the given color space (sRGB by default).
-    public func cgImage(_ image: CIImage, colorSpace: CGColorSpace = RenderContext.sRGB) -> CGImage? {
+    /// Renders to a CGImage in the given color space (sRGB by default): 8 bits per channel, or
+    /// 16 with `deep` (exports of 10/12/16-bit sources keep their depth).
+    public func cgImage(_ image: CIImage, colorSpace: CGColorSpace = RenderContext.sRGB, deep: Bool = false) -> CGImage? {
         let extent = image.extent.integral
         guard !extent.isInfinite, !extent.isEmpty else { return nil }
-        return ciContext.createCGImage(image, from: extent, format: .RGBA8, colorSpace: colorSpace)
+        return ciContext.createCGImage(image, from: extent, format: deep ? .RGBA16 : .RGBA8, colorSpace: colorSpace)
     }
 }

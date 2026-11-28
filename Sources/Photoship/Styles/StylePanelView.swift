@@ -42,7 +42,7 @@ struct StylePanelView: View {
         } else {
             ScrollView {
                 // Only rows on screen exist; each row's preview task is cancelled when it scrolls away.
-                LazyVStack(alignment: .leading, spacing: 4, pinnedViews: .sectionHeaders) {
+                LazyVStack(alignment: .leading, spacing: 4) {
                     if showOriginal {
                         StyleRow(styleID: nil, name: "Original", description: "No change; the photo as captured.",
                                  isActive: common == .some(nil), shortcut: nil)
@@ -165,7 +165,6 @@ struct GenreHeader: View {
         }
         .buttonStyle(.plain)
         .disabled(!collapsible)
-        .background(.bar)
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isHeader)
         .accessibilityLabel("\(genre.name), \(count) styles")

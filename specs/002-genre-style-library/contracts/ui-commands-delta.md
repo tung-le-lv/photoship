@@ -7,7 +7,7 @@ Anything not mentioned here is unchanged.
 
 | Item | Shortcut | Enabled when |
 |---|---|---|
-| Original (remove style) | ⌘⌫ | The target has a style |
+| Clear Style (remove style; was "Original") | ⌘⌫ | The target has a style |
 | Favorites ▸ *first nine known favorites* | ⌃1 … ⌃9 | A target exists |
 | Favorites ▸ *further favorites* | — | A target exists |
 | *Genre* ▸ *style names, in sortIndex order*: one submenu per genre, in genre order | — | A target exists |

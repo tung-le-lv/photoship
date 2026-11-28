@@ -36,7 +36,7 @@ import Testing
         let store = AppDataStore(root: dir.url)
         var settings = AppSettings()
         settings.recordOpen(recent("a"))
-        settings.exportDefaults = ExportSettings(jpegQuality: 75, removeLocation: true)
+        settings.exportDefaults = ExportSettings(removeLocation: true)
         try store.save(settings, to: AppSettings.relativePath)
         #expect(store.load(AppSettings.self, from: AppSettings.relativePath).value == settings)
     }

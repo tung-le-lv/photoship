@@ -34,13 +34,15 @@ enum DebugLaunch {
                 model.debugApplyStyle(style, to: targets)
             }
             if let dest = defaults.string(forKey: "PhotoshipExportTo") {
-                model.startExport(to: URL(fileURLWithPath: dest), quality: 90, removeLocation: false)
+                model.startExport(to: URL(fileURLWithPath: dest), removeLocation: false)
             }
             if defaults.object(forKey: "PhotoshipViewPhoto") != nil {
                 let index = defaults.integer(forKey: "PhotoshipViewPhoto")
                 if model.photos.indices.contains(index) { model.openViewer(model.photos[index].fileName) }
             }
             if defaults.bool(forKey: "PhotoshipShowPanel") { model.showStylePanel = true }
+            // -PhotoshipShowInfo YES opens the viewer's Info panel.
+            if defaults.bool(forKey: "PhotoshipShowInfo") { model.showInfoPanel = true }
             if defaults.object(forKey: "PhotoshipStyleGrid") != nil {
                 let index = defaults.integer(forKey: "PhotoshipStyleGrid")
                 if model.photos.indices.contains(index) { model.openStyleGrid(model.photos[index].fileName) }

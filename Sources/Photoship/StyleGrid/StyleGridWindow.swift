@@ -57,7 +57,8 @@ final class StyleGridModel {
         if selected.contains(styleID) { selected.remove(styleID) } else { selected.insert(styleID) }
     }
 
-    /// Exports one full-resolution JPEG per selected style, using the saved export settings.
+    /// Exports one copy per selected style at full resolution and maximum quality, in the photo's
+    /// own format, using the saved export settings.
     func export(app: AppModel) {
         guard !selected.isEmpty, !isExporting else { return }
         guard app.folderURL?.standardizedFileURL.path == folder.standardizedFileURL.path, let photo = app.photo(request.photoID) else {
@@ -259,7 +260,7 @@ private struct StyleGridContent: View {
                 } label: {
                     Label(model.selected.isEmpty ? "Export…" : "Export \(model.selected.count)…", systemImage: "square.and.arrow.up")
                 }
-                .help("Export the selected styles as full-resolution JPEGs")
+                .help("Export the selected styles at full resolution and maximum quality")
                 .disabled(model.selected.isEmpty || model.isExporting)
             }
         }
@@ -270,7 +271,7 @@ private struct StyleGridContent: View {
     private var styleGrid: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: model.tileSize, maximum: model.tileSize * 1.6), spacing: 12)],
-                      alignment: .leading, spacing: 16, pinnedViews: .sectionHeaders) {
+                      alignment: .leading, spacing: 16) {
                 // Favorites first, in the user's order (same list as the style panel and ⌃1–⌃9).
                 let favorites = app.favorites
                 if !favorites.isEmpty {
@@ -286,8 +287,7 @@ private struct StyleGridContent: View {
                         Label("Favorites", systemImage: "star.fill")
                             .font(.headline)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 6)
-                            .background(.bar)
+                            .padding(.top, 6)
                     }
                 }
                 // Opened from a genre section, ←/→ walks every style in grid order.
@@ -301,8 +301,7 @@ private struct StyleGridContent: View {
                         Text(genre.name)
                             .font(.headline)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.vertical, 6)
-                            .background(.bar)
+                            .padding(.top, 6)
                     }
                 }
             }
@@ -435,38 +434,28 @@ private struct StyleGridTile: View {
     }
 }
 
-/// One style shown as large as the window allows, over the grid. ←/→ step through the section
-/// the tile came from; hold Space or the Original button to compare; Esc, Close or a
-/// double-click on the photo returns to the grid.
+/// One style shown as large as the window allows, over the grid, with a before/after slider on
+/// the photo. ←/→ step through the section the tile came from; Esc or ✕ returns to the grid.
 private struct StyleDetailView: View {
     let model: StyleGridModel
     let styleID: StyleID
     @Environment(AppModel.self) private var app
-    @ViewState private var showingOriginal = false
-    @FocusState private var hasFocus: Bool
+    /// Divider position, kept while stepping between styles.
+    @ViewState private var comparePosition = 0.5
 
     var body: some View {
         let style = app.catalog.style(styleID)
         let selected = model.selected.contains(styleID)
         VStack(spacing: 0) {
             header(name: style?.name ?? styleID, genre: app.catalog.genre(of: styleID)?.name, selected: selected)
-            photo
+            photo(name: style?.name ?? styleID)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.horizontal, 20)
                 .padding(.bottom, 20)
         }
         .background(Color.black)
         .environment(\.colorScheme, .dark)
-        .focusable()
-        .focusEffectDisabled()
-        .focused($hasFocus)
-        .onAppear { hasFocus = true }
-        .onKeyPress(.space, phases: [.down, .repeat, .up]) { press in
-            showingOriginal = press.phase != .up
-            return .handled
-        }
         .task(id: styleID) {
-            showingOriginal = false
             await model.renderLarge(styleID, renderer: app.renderer)
             for neighbour in model.focusNeighbours {
                 await model.renderLarge(neighbour, renderer: app.renderer)
@@ -483,9 +472,9 @@ private struct StyleDetailView: View {
                 .keyboardShortcut(.rightArrow, modifiers: [])
                 .help("Next style (→)")
             VStack(alignment: .leading, spacing: 1) {
-                Text(showingOriginal ? "Original" : name).font(.headline).lineLimit(1)
+                Text(name).font(.headline).lineLimit(1)
                 HStack(spacing: 6) {
-                    if let genre, !showingOriginal { Text(genre) }
+                    if let genre { Text(genre) }
                     if let position = model.focusPosition { Text("\(position.index) of \(position.count)").monospacedDigit() }
                 }
                 .font(.caption)
@@ -493,7 +482,6 @@ private struct StyleDetailView: View {
             }
             .padding(.leading, 4)
             Spacer()
-            CompareButton(showingOriginal: $showingOriginal)
             Button {
                 model.toggle(styleID)
             } label: {
@@ -503,51 +491,24 @@ private struct StyleDetailView: View {
             Button("Apply to Photo") { app.applyStyle(styleID, to: [model.request.photoID]) }
                 .disabled(app.photo(model.request.photoID) == nil)
                 .help("Apply this style to the photo in the library")
-            Button { model.closeDetail() } label: {
-                Label("Close", systemImage: "xmark")
-            }
-            .keyboardShortcut(.cancelAction)
-            .help("Back to all styles (Esc)")
+            CloseButton(help: "Back to all styles (Esc)") { model.closeDetail() }
+                .padding(.leading, 4)
         }
         .controlSize(.large)
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
     }
 
-    @ViewBuilder private var photo: some View {
-        // Large render when ready; until then the grid's tile render stands in, so the view
+    @ViewBuilder private func photo(name: String) -> some View {
+        // Large renders when ready; until then the grid's tile renders stand in, so the view
         // never opens blank.
-        let image = showingOriginal ? (model.largeBase ?? model.base) : (model.largeRendered[styleID] ?? model.rendered[styleID])
-        if let image {
-            Image(decorative: image, scale: 1)
-                .resizable()
-                .interpolation(.high)
-                .scaledToFit()
-                .onTapGesture(count: 2) { model.closeDetail() }
-                .accessibilityLabel(showingOriginal ? "Original photo" : "Photo in \(app.catalog.style(styleID)?.name ?? styleID)")
+        let edited = model.largeRendered[styleID] ?? model.rendered[styleID]
+        let original = model.largeRendered[styleID] != nil ? (model.largeBase ?? model.base) : model.base
+        if let edited, let original {
+            CompareSlider(original: original, edited: edited, editedName: name, position: $comparePosition)
         } else {
             ProgressView()
         }
-    }
-}
-
-/// Shows the original while pressed, like holding Space.
-private struct CompareButton: View {
-    @Binding var showingOriginal: Bool
-
-    var body: some View {
-        Label("Original", systemImage: "rectangle.lefthalf.inset.filled")
-            .padding(.horizontal, 10)
-            .padding(.vertical, 5)
-            .background(RoundedRectangle(cornerRadius: 6).fill(showingOriginal ? Color.accentColor : Color.white.opacity(0.12)))
-            .contentShape(Rectangle())
-            .gesture(DragGesture(minimumDistance: 0)
-                .onChanged { _ in if !showingOriginal { showingOriginal = true } }
-                .onEnded { _ in showingOriginal = false })
-            .help("Hold to see the original (or hold Space)")
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel("Show original")
-            .accessibilityAction { showingOriginal.toggle() }
     }
 }
 

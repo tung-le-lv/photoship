@@ -5,10 +5,12 @@ that fill the window. Zoom between Large, Medium and Small days, then Week, Mont
 by pinching, with ⌘= and ⌘−, with ⌘1–⌘6, or with the toolbar's size and Day / Week / Month / Year
 controls. A scrubber on the right edge jumps through years and months. Hover a
 photo and click its circle to select it, or click a day's circle to select the whole day; the
-selection bar offers Styles and Export. Double-click a photo to open it in a separate window in
+selection bar offers Styles and Export. Click a photo to view it: ‹ › (or ← →) step through,
+ⓘ (⌘I) opens an Info panel with the date, camera settings, file and location, and ✕ or Esc goes
+back. Double-click a photo to open it in a separate window in
 every style at once; pick the ones you like and export them, or apply one to the photo.
-Double-click a style there to check it full size (← → for the next style, hold Space to compare
-with the original, Esc or Close to go back). See [specs/003-timeline-gallery](specs/003-timeline-gallery/spec.md).
+Double-click a style there to check it full size, with a slider on the photo to compare it with
+the original (← → for the next style, Esc or ✕ to go back). See [specs/003-timeline-gallery](specs/003-timeline-gallery/spec.md).
 
 ## Styles
 

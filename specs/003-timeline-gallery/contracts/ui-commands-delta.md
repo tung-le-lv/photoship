@@ -16,6 +16,31 @@ mentioned here is unchanged.
 
 The viewer's Actual Size (⌘0) and Zoom to Fit (⌘9) are unchanged.
 
+## Clearing a style
+
+Removing a photo's style (back to the original) is one undoable action, offered in four places:
+- **Style ▸ Clear Style** (⌘⌫), renamed from "Original", for the viewed photo or the selection;
+- **Clear Style** in the selection bar, shown when any selected photo has a style; it clears only
+  those photos;
+- **Right-click (or Control-click) a photo ▸ Clear Style**. Right-clicking a selected photo acts on
+  the whole selection ("Clear Style from N Photos"); right-clicking any other photo selects it
+  first. The same menu has Open, Try All Styles… and Export…;
+- **Clear Style** under the style in the viewer's Info panel.
+
+## Photo viewer
+
+- The photo shows on its own; the file-details bar along the bottom was removed.
+- **‹ ›** round buttons on the photo's left and right edges (shown while the pointer is over the
+  photo, hidden at the first and last photo) go to the previous and next photo, like ← →.
+- Top-right: **ⓘ** shows or hides the **Info** panel (also View ▸ Show Info, ⌘I), and a round
+  **✕** returns to the grid, like Esc and Back to Grid.
+- **Info panel** (320 pt, on the right): the capture date and time in the photo's own time zone
+  with its GMT offset; the camera, with ƒ-number, shutter, focal length and ISO, and the lens; the
+  file name with megapixels, dimensions, format and size; the style applied and its strength; the
+  GPS coordinates with **Open in Maps**; and the folder with **Show in Finder**. Camera, lens and
+  location are read from the file when the panel shows the photo. Nothing is sent anywhere; only
+  Open in Maps, when clicked, hands the coordinates to the Maps app.
+
 ## Toolbar
 
 - **Size** (three grid icons): Large, Medium, Small. Picking one groups by day.
@@ -60,10 +85,13 @@ The viewer's Actual Size (⌘0) and Zoom to Fit (⌘9) are unchanged.
   text, follows the system setting (fill/zoom or restore, minimize, or nothing), in both windows.
 - **Selecting:** click tiles to select styles. There's a tile-size control and Select All.
 - **Full size:** double-click a tile (or choose View Full Size from its menu) to see that style as
-  large as the window allows, rendered from a 2560 px source. The bar along its top has ‹ › (also
-  ← →) to step through the section the tile came from, wrapping at the ends; **Original**, which
-  shows the original while held down (or hold Space); Select; Apply to Photo; and **Close** (also
-  Esc, or double-click the photo).
+  large as the window allows, rendered from a 2560 px source. A **compare slider** sits on the
+  photo: the original shows left of the divider and the style right of it, labelled in the top
+  corners; drag anywhere on the photo to move the divider, which keeps its place between styles.
+  The bar along the top has ‹ › (also ← →) to step through the section the tile came from,
+  wrapping at the ends; Select; Apply to Photo; and a round **✕** (also Esc).
+- **Group headings** (Favorites and each style family) are plain titles with no bar behind them,
+  and scroll with their section. The same goes for the style panel's headings.
 - **Apply to Photo:** with exactly one style selected, applies it to the photo in the library (one
   undo step).
 - **Export…:** writes one full-resolution JPEG per selected style to a folder you choose, using

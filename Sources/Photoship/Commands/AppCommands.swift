@@ -58,6 +58,9 @@ struct AppCommands: Commands {
             }
             .disabled(model.folderURL == nil)
 
+            Button(model.showInfoPanel ? "Hide Info" : "Show Info") { model.showInfoPanel.toggle() }
+                .keyboardShortcut("i")
+                .disabled(model.viewedPhotoID == nil)
             Button(model.showStylePanel ? "Hide Style Panel" : "Show Style Panel") { model.showStylePanel.toggle() }
                 .keyboardShortcut("s", modifiers: [.command, .option])
                 .disabled(model.folderURL == nil)
@@ -74,7 +77,7 @@ struct AppCommands: Commands {
 
         CommandMenu("Style") {
             let hasTargets = !model.styleTargets.isEmpty
-            Button("Original") { model.removeStyle() }
+            Button("Clear Style") { model.removeStyle() }
                 .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(!model.targetsHaveStyle)
             Divider()

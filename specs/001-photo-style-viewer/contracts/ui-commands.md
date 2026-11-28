@@ -25,7 +25,7 @@ checks in [quickstart.md](../quickstart.md) are run against this table.
 | View | Thumbnail Size ▸ Small, Medium, Large | ⌘1 / ⌘2 / ⌘3 | Folder open | FR-004 |
 | View | Show Style Panel | ⌥⌘S | Viewer open, or grid with a selection | US2 |
 | View | Actual Size / Zoom to Fit | ⌘0 / ⌘9 | Viewer open | FR-005 |
-| Style | Original (remove style) | ⌘⌫ | Selection or viewed photo has a style | FR-019 |
+| Style | Clear Style (remove style; was "Original") | ⌘⌫ | Selection or viewed photo has a style | FR-019 |
 | Style | *Style name* (one item per built-in style, in `sortIndex` order) | ⌃1 … ⌃8 | Selection or viewed photo exists | FR-011, FR-019 |
 | Style | Stronger / Weaker (±10 strength) | ⌘] / ⌘[ | Target has a style | FR-016 |
 
@@ -71,7 +71,9 @@ The toolbar shows "*N* selected" whenever the selection is not empty.
 ## Export sheet (FR-021 to FR-024)
 
 - **Destination**: shows the last-used folder, with a "Choose…" button.
-- **JPEG quality**: slider from 50 to 100, default 90.
+- **Quality**: no setting. The sheet states "Full resolution, maximum quality": each photo keeps
+  its own format, colors and bit depth (contracts/export-output.md). The JPEG quality slider was
+  removed after implementation so exports can never lose quality.
 - **Remove location**: checkbox labeled "Remove location (GPS) from exported photos".
 - **Summary line**: "Export *N* photos" plus "*M* selected photos have no style and will be skipped".
 - **Progress view**: "*k* of *N*", a progress bar, and a Cancel button (FR-026). Browsing remains

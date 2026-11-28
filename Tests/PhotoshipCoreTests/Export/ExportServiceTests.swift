@@ -1,4 +1,6 @@
+import CoreGraphics
 import Foundation
+import ImageIO
 import Testing
 @testable import PhotoshipCore
 
@@ -13,6 +15,21 @@ final class JobBox: @unchecked Sendable {
 }
 
 enum ExportTestSupport {
+    /// A 16-bit-per-channel PNG gradient (no fixture file needed).
+    static func writeSixteenBitPNG(to url: URL, width: Int, height: Int) throws {
+        let space = CGColorSpace(name: CGColorSpace.sRGB)!
+        let context = try #require(CGContext(data: nil, width: width, height: height, bitsPerComponent: 16, bytesPerRow: 0,
+                                             space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+        let gradient = try #require(CGGradient(colorsSpace: space, colors: [CGColor(red: 0.1, green: 0.3, blue: 0.6, alpha: 1),
+                                                                            CGColor(red: 0.9, green: 0.7, blue: 0.4, alpha: 1)] as CFArray,
+                                               locations: nil))
+        context.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: width, y: height), options: [])
+        let image = try #require(context.makeImage())
+        let destination = try #require(CGImageDestinationCreateWithURL(url as CFURL, "public.png" as CFString, 1, nil))
+        CGImageDestinationAddImage(destination, image, nil)
+        #expect(CGImageDestinationFinalize(destination))
+    }
+
     static let renderer = StyleTestSupport.renderer
 
     /// Copies fixtures into a fresh source folder and returns Photos for them.
@@ -60,7 +77,8 @@ enum ExportTestSupport {
         #expect(box.seenStates.first == .running)
         #expect(box.seenStates.last == .completed)
         let names = try FileManager.default.contentsOfDirectory(atPath: dest.path).sorted()
-        #expect(names == ["one-nostalgic.jpg", "three-nostalgic.jpg", "two-nostalgic.jpg"])
+        // Each export keeps its source's format.
+        #expect(names == ["one-nostalgic.jpg", "three-nostalgic.heic", "two-nostalgic.png"])
     }
 
     @Test func cancelKeepsFinishedFilesAndLeavesNoTempFiles() async throws {

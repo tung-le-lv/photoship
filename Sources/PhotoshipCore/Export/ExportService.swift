@@ -82,7 +82,7 @@ public struct ExportJob: Sendable, Identifiable {
     /// Builds a job from the selected photos in grid order. Photos without a (known) style and
     /// unreadable photos are skipped up front.
     /// One photo in several styles (the style grid window): one item per known style, in the
-    /// given order. Each export gets its own name (`<base>-<styleID>.jpg`).
+    /// given order. Each export gets its own name (`<base>-<styleID>.<ext>`).
     public static func makeVariants(photo: Photo, styleIDs: [StyleID], strength: Int = StyleAssignment.defaultStrength,
                                     catalog: StyleCatalog, settings: ExportSettings,
                                     destination: URL, sourceFolder: URL) -> ExportJob {
@@ -117,7 +117,8 @@ public struct ExportJob: Sendable, Identifiable {
     public var skippedItems: [ExportItem] { items.filter { if case .skipped = $0.state { true } else { false } } }
 }
 
-/// Writes styled copies (research R12): full resolution through the shared renderer, sRGB JPEG,
+/// Writes styled copies (research R12): full resolution through the shared renderer, in the
+/// source's format, color space and bit depth at maximum quality (ExportFormat),
 /// temp file + no-overwrite rename, bounded parallelism, cancellation without partial files.
 public final class ExportService: Sendable {
     public let renderer: StyleRenderer
@@ -206,27 +207,37 @@ public final class ExportService: Sendable {
         guard Self.isWritableDirectory(destination) else { throw .destinationUnwritable }
         if Task.isCancelled { throw .cancelled }
 
-        let encoded: URL = try autoreleasepool { () throws(ExportFailure) -> URL in
+        let (encoded, format): (URL, ExportFormat) = try autoreleasepool { () throws(ExportFailure) -> (URL, ExportFormat) in
             let properties = (try? ImageLoader.properties(url: source)) ?? [:]
             let image: CGImage
             do { image = try ImageLoader.fullResolution(url: source) } catch {
                 throw (error as? ImageLoaderError) == .missing ? .sourceMissing : .unreadableSource
             }
+            // Never reduce quality: keep the source's format, color space (Display P3 stays P3)
+            // and bit depth, at full resolution.
+            var format = ExportFormat.matching(sourceType: ImageLoader.typeIdentifier(url: source))
             let styled = renderer.render(CIImage(cgImage: image), assignment: assignment)
-            guard let output = renderer.context.cgImage(styled, colorSpace: RenderContext.sRGB) else { throw .unreadableSource }
+            guard let output = renderer.context.cgImage(styled, colorSpace: Self.outputColorSpace(for: image),
+                                                        deep: format.supportsDeepColor && image.bitsPerComponent > 8)
+            else { throw .unreadableSource }
             if Task.isCancelled { throw .cancelled }
 
             let temp = ExportNaming.tempURL(in: destination)
-            let props = ExportMetadata.properties(source: properties, width: output.width, height: output.height, settings: settings)
-            guard let dest = CGImageDestinationCreateWithURL(temp as CFURL, UTType.jpeg.identifier as CFString, 1, nil) else {
-                throw .destinationUnwritable
+            var dest = CGImageDestinationCreateWithURL(temp as CFURL, format.utType.identifier as CFString, 1, nil)
+            if dest == nil, format == .heic {
+                // No HEIC encoder on this Mac: TIFF keeps every bit instead.
+                format = .tiff
+                dest = CGImageDestinationCreateWithURL(temp as CFURL, format.utType.identifier as CFString, 1, nil)
             }
+            guard let dest else { throw .destinationUnwritable }
+            let props = ExportMetadata.properties(source: properties, width: output.width, height: output.height,
+                                                  settings: settings, format: format)
             CGImageDestinationAddImage(dest, output, props as CFDictionary)
             guard CGImageDestinationFinalize(dest) else {
                 try? fm.removeItem(at: temp)
                 throw Self.hasSpace(destination, forBytes: Int64(output.width * output.height)) ? .destinationUnwritable : .diskFull
             }
-            return temp
+            return (temp, format)
         }
         if Task.isCancelled {
             try? fm.removeItem(at: encoded)
@@ -234,11 +245,19 @@ public final class ExportService: Sendable {
         }
         do {
             return try ExportNaming.commit(temp: encoded, directory: destination,
-                                           base: ExportNaming.baseName(source.lastPathComponent), styleID: assignment.styleID)
+                                           base: ExportNaming.baseName(source.lastPathComponent), styleID: assignment.styleID,
+                                           fileExtension: format.fileExtension)
         } catch {
             try? fm.removeItem(at: encoded)
             throw .destinationUnwritable
         }
+    }
+
+    /// The source's own RGB color space (so wide-gamut photos stay wide-gamut); sRGB for gray or
+    /// unusual sources, since a style can add color.
+    static func outputColorSpace(for image: CGImage) -> CGColorSpace {
+        guard let space = image.colorSpace, space.model == .rgb, space.name != nil else { return RenderContext.sRGB }
+        return space
     }
 
     static func isWritableDirectory(_ url: URL) -> Bool {

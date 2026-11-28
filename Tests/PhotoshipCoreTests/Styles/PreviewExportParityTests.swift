@@ -18,7 +18,7 @@ import Testing
         let dir = TempDir("parity")
         let url = try ExportService.exportOne(
             source: Fixtures.url(fixture), assignment: StyleAssignment(photoID: "x", styleID: styleID, strength: strength),
-            settings: ExportSettings(jpegQuality: 100), destination: dir.url, renderer: StyleTestSupport.renderer)
+            settings: ExportSettings(), destination: dir.url, renderer: StyleTestSupport.renderer)
         return try ImageLoader.downsampled(url: url, maxPixelSize: previewSize)
     }
 

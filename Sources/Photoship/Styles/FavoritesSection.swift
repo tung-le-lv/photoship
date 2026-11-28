@@ -30,7 +30,6 @@ struct FavoritesSection: View {
                 }
                 .padding(.horizontal, 6)
                 .padding(.vertical, 6)
-                .background(.bar)
                 .accessibilityElement(children: .combine)
                 .accessibilityAddTraits(.isHeader)
                 .accessibilityLabel("Favorites, \(favorites.count) styles")

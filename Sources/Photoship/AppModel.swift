@@ -73,6 +73,8 @@ final class AppModel {
     var showFPSOverlay = false
     /// True while "hold to compare" is pressed (FR-013).
     var isComparing = false
+    /// The viewer's Info panel (date, camera, file, style, location); hidden until ⓘ or ⌘I.
+    var showInfoPanel = false
     @ObservationIgnored private var strengthDragStart: [PhotoID: StyleAssignment?]?
 
     // MARK: Export
@@ -526,9 +528,9 @@ final class AppModel {
         return panel.runModal() == .OK ? panel.url : nil
     }
 
-    func startExport(to destination: URL, quality: Int, removeLocation: Bool) {
+    func startExport(to destination: URL, removeLocation: Bool) {
         guard let folderURL, !isExporting else { return }
-        var settings = ExportSettings(jpegQuality: quality, removeLocation: removeLocation)
+        var settings = ExportSettings(removeLocation: removeLocation)
         settings.destinationBookmark = try? BookmarkStore.makeBookmark(for: destination)
         updateSettings { $0.exportDefaults = settings }
         exportAccess = SecurityScopedAccess(destination)

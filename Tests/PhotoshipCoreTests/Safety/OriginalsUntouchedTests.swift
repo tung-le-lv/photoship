@@ -67,7 +67,10 @@ import Testing
         let added = Set(after.keys).subtracting(before.keys)
         #expect(!added.isEmpty)
         for path in added {
-            let matchesContract = styles.contains { path.hasSuffix("-\($0).jpg") } && !path.contains("/")
+            // Exports keep their source's format, so any of the four extensions is expected.
+            let matchesContract = styles.contains { style in
+                ExportFormat.allCases.contains { path.hasSuffix("-\(style).\($0.fileExtension)") }
+            } && !path.contains("/")
             #expect(matchesContract, "unexpected file in source folder: \(path)")
         }
     }

@@ -7,7 +7,6 @@ struct ExportSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @ViewState private var destination: URL?
-    @ViewState private var quality = Double(ExportSettings.defaultQuality)
     @ViewState private var removeLocation = false
     @ViewState private var loaded = false
 
@@ -28,12 +27,12 @@ struct ExportSheet: View {
                 }
             }
 
-            LabeledContent("JPEG quality") {
-                HStack {
-                    Slider(value: $quality, in: Double(ExportSettings.qualityRange.lowerBound)...Double(ExportSettings.qualityRange.upperBound))
-                        .frame(width: 200)
-                        .accessibilityLabel("JPEG quality")
-                    Text("\(Int(quality))").monospacedDigit().frame(width: 32, alignment: .trailing)
+            LabeledContent("Quality") {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Full resolution, maximum quality")
+                    Text("Each photo keeps its own format (JPEG, HEIC, PNG or TIFF), colors and bit depth.")
+                        .font(.caption).foregroundStyle(.secondary)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
 
@@ -58,7 +57,7 @@ struct ExportSheet: View {
                     .keyboardShortcut(.cancelAction)
                 Button("Export") {
                     guard let destination else { return }
-                    model.startExport(to: destination, quality: Int(quality), removeLocation: removeLocation)
+                    model.startExport(to: destination, removeLocation: removeLocation)
                     dismiss()
                 }
                 .keyboardShortcut(.defaultAction)
@@ -71,7 +70,6 @@ struct ExportSheet: View {
             guard !loaded else { return }
             loaded = true
             let defaults = model.settings.exportDefaults ?? ExportSettings()
-            quality = Double(defaults.jpegQuality)
             removeLocation = defaults.removeLocation
             destination = defaults.destinationBookmark.flatMap { BookmarkStore.resolve($0)?.url }
         }

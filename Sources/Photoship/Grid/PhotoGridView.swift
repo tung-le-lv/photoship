@@ -64,6 +64,7 @@ struct PhotoGridView: NSViewRepresentable {
             collection.onExtend = { [weak self] id in self?.model.extendSelection(to: id) }
             collection.onZoomStep = { [weak self] step, point in self?.zoom(step: step, around: point) }
             collection.onArrow = { [weak self] direction, extend in self?.moveFocus(direction, extend: extend) }
+            collection.contextMenu = { [weak self] id in self?.contextMenu(for: id) }
 
             dataSource = NSCollectionViewDiffableDataSource<String, PhotoID>(collectionView: collection) { [weak self] collection, indexPath, id in
                 let item = collection.makeItem(withIdentifier: PhotoGridItem.identifier, for: indexPath)
@@ -302,6 +303,32 @@ struct PhotoGridView: NSViewRepresentable {
             return TimelineGrouping.title(for: DateComponents(year: year, month: month), month: true, currentYear: 0, locale: .current)
         }
 
+        // MARK: Context menu
+
+        /// Right-clicking a selected photo acts on the whole selection; right-clicking any other
+        /// photo selects just that one first, as in Finder.
+        func contextMenu(for id: PhotoID) -> NSMenu {
+            if !model.selection.contains(id) { model.selection = [id] }
+            let targets = model.selection
+            let styled = targets.filter { model.assignments[$0] != nil }
+            let menu = NSMenu()
+            menu.autoenablesItems = false
+            menu.addItem(ClosureMenuItem("Open") { [weak self] in self?.model.openViewer(id) })
+            let tryAll = ClosureMenuItem("Try All Styles…") { [weak self] in self?.model.openStyleGrid(id) }
+            tryAll.isEnabled = targets.count == 1 && model.photo(id)?.loadState != .unreadable
+            menu.addItem(tryAll)
+            menu.addItem(.separator())
+            let title = styled.count > 1 ? "Clear Style from \(styled.count) Photos" : "Clear Style"
+            let clear = ClosureMenuItem(title) { [weak self] in self?.model.removeStyle(from: styled) }
+            clear.isEnabled = !styled.isEmpty
+            menu.addItem(clear)
+            menu.addItem(.separator())
+            let export = ClosureMenuItem(targets.count > 1 ? "Export \(targets.count) Photos…" : "Export…") { [weak self] in self?.model.beginExport() }
+            export.isEnabled = model.canExport
+            menu.addItem(export)
+            return menu
+        }
+
         // MARK: Selection sync
 
         private func syncSelection(to selection: Set<PhotoID>) {
@@ -450,6 +477,8 @@ final class GridCollectionView: NSCollectionView {
     /// +1 zoom in / −1 zoom out, with the pointer location in content coordinates.
     var onZoomStep: ((Int, NSPoint?) -> Void)?
     var onArrow: ((Direction, Bool) -> Void)?
+    /// Right-click (or Control-click) on a photo.
+    var contextMenu: ((PhotoID) -> NSMenu?)?
 
     private var magnification: CGFloat = 0
     /// A single click waits one double-click interval so a second click can turn it into a double-click.
@@ -457,6 +486,14 @@ final class GridCollectionView: NSCollectionView {
     static let pinchStep: CGFloat = 0.35
 
     override var acceptsFirstResponder: Bool { true }
+
+    override func menu(for event: NSEvent) -> NSMenu? {
+        let point = convert(event.locationInWindow, from: nil)
+        guard let indexPath = indexPathForItem(at: point), let id = photoID?(indexPath) else { return nil }
+        pendingOpen?.cancel()
+        pendingOpen = nil
+        return contextMenu?(id)
+    }
 
     override func keyDown(with event: NSEvent) {
         let extend = event.modifierFlags.contains(.shift)
@@ -481,6 +518,11 @@ final class GridCollectionView: NSCollectionView {
     }
 
     override func mouseDown(with event: NSEvent) {
+        // Control-click opens the context menu, like a right-click.
+        if event.modifierFlags.contains(.control) {
+            if let menu = menu(for: event) { NSMenu.popUpContextMenu(menu, with: event, for: self) }
+            return
+        }
         let point = convert(event.locationInWindow, from: nil)
         guard let indexPath = indexPathForItem(at: point), let id = photoID?(indexPath) else {
             super.mouseDown(with: event)   // empty space: rubber band / deselect
@@ -535,4 +577,19 @@ final class GridCollectionView: NSCollectionView {
         }
         if event.phase == .ended || event.phase == .cancelled { magnification = 0 }
     }
+}
+
+/// A menu item that runs a closure (keeps context menus free of selector plumbing).
+final class ClosureMenuItem: NSMenuItem {
+    private let handler: () -> Void
+
+    init(_ title: String, handler: @escaping () -> Void) {
+        self.handler = handler
+        super.init(title: title, action: #selector(run), keyEquivalent: "")
+        target = self
+    }
+
+    required init(coder: NSCoder) { fatalError("not used") }
+
+    @objc private func run() { handler() }
 }
