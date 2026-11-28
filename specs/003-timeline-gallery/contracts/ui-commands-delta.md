@@ -85,6 +85,11 @@ Removing a photo's style (back to the original) is one undoable action, offered 
 - **Title bar:** double-clicking anywhere on the title bar except buttons, including on the title
   text, follows the system setting (fill/zoom or restore, minimize, or nothing), in both windows.
 - **Selecting:** click tiles to select styles. There's a tile-size control and Select All.
+- **Search** (toolbar, ⌘F): filters as you type by style name, family name or description,
+  ignoring case and accents (the style panel's StyleSearch). Results keep family order, each
+  family heading shows its match count, and Favorites hide while searching. Select All / Deselect
+  All act on the matches; ← → in the full-size view step through the matches; Return opens the
+  first match full size; Esc or the ⓧ clears the search.
 - **Full size:** double-click a tile (or choose View Full Size from its menu) to see that style as
   large as the window allows, rendered from a 2560 px source. A **compare slider** sits on the
   photo: the original shows left of the divider and the style right of it, labelled in the top
