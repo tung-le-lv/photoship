@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "deep-ocean",
+  "name": "Deep Ocean",
+  "description": "Deep blues and teal water with rich contrast.",
+  "genre": "landscape",
+  "sortIndex": 5,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -20,
+    "contrast": 15,
+    "channelMix": [0.94, 0.04, 0.02, 0, 1, 0.02, 0, 0.04, 1.08],
+    "saturation": 10,
+    "splitTone": { "shadowHue": 210, "shadowAmount": 0.25 }
+  }
+}

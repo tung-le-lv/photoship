@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://photoship.local/schemas/style-definition-v2.json",
+  "title": "Photoship style definition (v2)",
+  "description": "One built-in style. v2 adds the required 'genre' (an id from genres.json), redefines 'sortIndex' as the order within the genre, and adds 'adjustments.haze' (baked into the LUT after split toning) and 'effects.glow' (spatial, after the LUT and before grain and vignette, sized relative to the image). See specs/002-genre-style-library/research.md R1-R3.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "description",
+    "genre",
+    "sortIndex",
+    "kind"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "not": {
+        "const": "original"
+      },
+      "description": "Stable identifier. Used in export file names, so changing it is a breaking change."
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 24
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "genre": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+      "description": "Id of a genre in genres.json."
+    },
+    "sortIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Order within the genre; unique within the genre."
+    },
+    "kind": {
+      "enum": [
+        "color",
+        "monochrome"
+      ]
+    },
+    "adjustments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "temperature": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "Relative warm (+) / cool (-) shift."
+        },
+        "tint": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "Magenta (+) / green (-) shift."
+        },
+        "exposure": {
+          "type": "number",
+          "minimum": -2,
+          "maximum": 2,
+          "description": "Exposure change in EV."
+        },
+        "contrast": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100
+        },
+        "toneCurve": {
+          "type": "array",
+          "description": "Five [x, y] control points in 0..1, x strictly increasing. Applied to luminance.",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 2,
+            "items": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "blackLift": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.3,
+          "description": "Raises the black point (faded look)."
+        },
+        "highlightRolloff": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1,
+          "description": "Softens the approach to white."
+        },
+        "channelMix": {
+          "type": "array",
+          "description": "3x3 row-major RGB mixing matrix. For kind=monochrome only the first row is used, as luminance weights.",
+          "minItems": 9,
+          "maxItems": 9,
+          "items": {
+            "type": "number",
+            "minimum": -2,
+            "maximum": 2
+          }
+        },
+        "saturation": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "Ignored for kind=monochrome."
+        },
+        "vibrance": {
+          "type": "number",
+          "minimum": -100,
+          "maximum": 100,
+          "description": "Ignored for kind=monochrome."
+        },
+        "splitTone": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "shadowHue": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "shadowAmount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "highlightHue": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 360
+            },
+            "highlightAmount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "balance": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1
+            }
+          }
+        },
+        "haze": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "warmth": {
+              "type": "number",
+              "minimum": -1,
+              "maximum": 1,
+              "default": 0,
+              "description": "Haze color: cool (-1) to warm (+1)."
+            }
+          },
+          "description": "Moves colors toward a light haze color, more strongly in shadows and midtones."
+        }
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "grain": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "size": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.5,
+              "description": "Grain size relative to the image's short edge."
+            },
+            "seed": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "description": "Fixed seed so output is deterministic (FR-017)."
+            }
+          }
+        },
+        "vignette": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.75,
+              "description": "Relative to half the image diagonal."
+            }
+          }
+        },
+        "glow": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount"
+          ],
+          "properties": {
+            "amount": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "radius": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.5,
+              "description": "Blur radius as radius x 3% of the short edge."
+            },
+            "threshold": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1,
+              "default": 0.7,
+              "description": "Luminance above which light glows."
+            }
+          }
+        }
+      }
+    }
+  },
+  "examples": [
+    {
+      "schemaVersion": 2,
+      "id": "misty-morning",
+      "name": "Misty Morning",
+      "description": "Soft atmospheric haze with gentle cool light.",
+      "genre": "landscape",
+      "sortIndex": 4,
+      "kind": "color",
+      "adjustments": {
+        "temperature": -6,
+        "contrast": -18,
+        "saturation": -20,
+        "haze": {
+          "amount": 0.35,
+          "warmth": -0.3
+        }
+      },
+      "effects": {
+        "glow": {
+          "amount": 0.25,
+          "radius": 0.6,
+          "threshold": 0.75
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "winter-frost",
+  "name": "Winter Frost",
+  "description": "Icy blue light and frosty, pale color.",
+  "genre": "travel",
+  "sortIndex": 1,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -30,
+    "exposure": 0.2,
+    "contrast": 5,
+    "highlightRolloff": 0.3,
+    "saturation": -25,
+    "splitTone": { "highlightHue": 200, "highlightAmount": 0.12 }
+  }
+}

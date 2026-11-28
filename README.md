@@ -1,13 +1,11 @@
-# Photoship
+## Styles
 
-A fast, offline macOS app for browsing a folder of photos and applying film-inspired styles
-(Vivid, Nostalgic, Natural, Soft Portrait, Cool Matte, Golden Hour, Monochrome, Sepia). Your
-originals are never changed: styled photos are exported as new JPEG files.
-
-- Opens any local folder (JPEG, PNG, HEIC/HEIF, TIFF) in a thumbnail grid and a zoomable viewer.
-- Try styles instantly, hold `\` to compare with the original, adjust strength from 0 to 100.
-- Apply a style to many photos at once and export full-resolution copies with metadata kept.
-- No account, no network, nothing leaves your Mac.
+56 built-in styles in 12 photography genres: Everyday, Portrait, Landscape & Nature, Street &
+Urban, Light & Time of Day, Cinematic, Vintage & Film Era, Black & White, Food & Product,
+Wedding & Events, Travel & Seasons, and Matte & Minimal. In the style panel (⌥⌘S) you can search
+styles, collapse genres, and star favorites. The first nine favorites get ⌃1–⌃9. Styles are JSON
+files in `Sources/PhotoshipCore/Resources/styles/` (see
+[specs/002-genre-style-library](specs/002-genre-style-library/spec.md)).
 
 ## Requirements
 
@@ -16,14 +14,16 @@ originals are never changed: styled photos are exported as new JPEG files.
 
 ## Build, test and run
 
+Run:
+swift run Photoship
+
+Build and test:
 ```sh
 swift build                          # debug build of every target
 swift test                           # automated tests
 scripts/bundle-app.sh                # release build → build/Photoship.app (sandboxed, ad-hoc signed)
 open build/Photoship.app
 ```
-
-`swift run Photoship` launches an unbundled, unsandboxed debug build for development.
 
 ## Performance benchmark
 

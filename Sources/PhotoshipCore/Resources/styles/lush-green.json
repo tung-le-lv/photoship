@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "lush-green",
+  "name": "Lush Green",
+  "description": "Rich, vibrant foliage and fresh greens.",
+  "genre": "landscape",
+  "sortIndex": 0,
+  "kind": "color",
+  "adjustments": {
+    "contrast": 10,
+    "channelMix": [0.98, 0.04, -0.02, -0.02, 1.06, -0.04, 0, 0.02, 0.98],
+    "saturation": 10,
+    "vibrance": 30
+  }
+}

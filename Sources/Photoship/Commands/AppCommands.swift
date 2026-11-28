@@ -67,12 +67,24 @@ struct AppCommands: Commands {
                 .keyboardShortcut(.delete, modifiers: .command)
                 .disabled(!model.targetsHaveStyle)
             Divider()
-            ForEach(Array(model.catalog.styles.enumerated()), id: \.element.id) { index, style in
-                let button = Button(style.name) { model.applyStyle(style.id) }.disabled(!hasTargets)
-                if index < 9 {
-                    button.keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .control)
-                } else {
-                    button
+            // ⌃1…⌃9 follow the first nine favorites (FR-013); with default favorites these are
+            // the original 8 styles in their old order.
+            Menu("Favorites") {
+                ForEach(Array(model.favorites.enumerated()), id: \.element.id) { index, style in
+                    let button = Button(style.name) { model.applyStyle(style.id) }.disabled(!hasTargets)
+                    if index < 9 {
+                        button.keyboardShortcut(KeyEquivalent(Character(String(index + 1))), modifiers: .control)
+                    } else {
+                        button
+                    }
+                }
+            }
+            Divider()
+            ForEach(model.catalog.genres) { genre in
+                Menu(genre.name) {
+                    ForEach(model.catalog.styles(in: genre.id)) { style in
+                        Button(style.name) { model.applyStyle(style.id) }.disabled(!hasTargets)
+                    }
                 }
             }
             Divider()

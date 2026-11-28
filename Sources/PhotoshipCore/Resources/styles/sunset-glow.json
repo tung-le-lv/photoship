@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "sunset-glow",
+  "name": "Sunset Glow",
+  "description": "Warm pinks and oranges with a soft glow.",
+  "genre": "light",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 22,
+    "tint": 14,
+    "vibrance": 20,
+    "splitTone": { "shadowHue": 300, "shadowAmount": 0.12, "highlightHue": 15, "highlightAmount": 0.3 }
+  },
+  "effects": {
+    "glow": { "amount": 0.25, "radius": 0.6, "threshold": 0.7 }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 2,
+  "id": "concrete",
+  "name": "Concrete",
+  "description": "Muted grays with only a hint of color.",
+  "genre": "street",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": { "temperature": -4, "contrast": 10, "blackLift": 0.06, "saturation": -60 }
+}

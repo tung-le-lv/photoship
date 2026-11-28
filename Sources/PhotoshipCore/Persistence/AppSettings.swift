@@ -29,6 +29,11 @@ public struct AppSettings: VersionedFile, Equatable {
     /// Most recent first, at most 10, unique by folder ID.
     public var recentFolders: [RecentFolder] = []
     public var exportDefaults: ExportSettings?
+    /// User-ordered favorite styles; nil = never set (data-model.md AppSettings.favoriteStyleIDs).
+    public var favoriteStyleIDs: [StyleID]?
+    /// Collapsed genre sections in the style panel (data-model.md AppSettings.collapsedGenreIDs).
+    /// Optional so files written before this key existed still decode.
+    public var collapsedGenreIDs: [GenreID]?
 
     public init() {}
 
@@ -50,6 +55,58 @@ public struct AppSettings: VersionedFile, Equatable {
 
     public mutating func clearRecents() {
         recentFolders = []
+    }
+
+    // MARK: Panel preferences (feature 002, contracts/settings-additions.md)
+
+    public var collapsedGenres: Set<GenreID> { Set(collapsedGenreIDs ?? []) }
+
+    public func isCollapsed(_ genre: GenreID) -> Bool { collapsedGenres.contains(genre) }
+
+    public mutating func toggleCollapsed(_ genre: GenreID) {
+        var set = collapsedGenres
+        if set.contains(genre) { set.remove(genre) } else { set.insert(genre) }
+        collapsedGenreIDs = set.sorted()
+    }
+
+    // MARK: Favorites (FR-011 to FR-014)
+
+    /// Feature 001's styles in their old ⌃1…⌃8 order (FR-014).
+    public static let defaultFavorites: [StyleID] = [
+        "vivid", "nostalgic", "natural", "soft-portrait", "cool-matte", "golden-hour", "monochrome", "sepia",
+    ]
+
+    /// The favorites in order, applying the default when never set.
+    public var resolvedFavorites: [StyleID] { favoriteStyleIDs ?? Self.defaultFavorites }
+
+    public func isFavorite(_ id: StyleID) -> Bool { resolvedFavorites.contains(id) }
+
+    /// Adds to the end, or removes. The first edit writes the full list.
+    public mutating func toggleFavorite(_ id: StyleID) {
+        var list = resolvedFavorites
+        if let index = list.firstIndex(of: id) { list.remove(at: index) } else { list.append(id) }
+        favoriteStyleIDs = list
+    }
+
+    /// Moves favorites (offsets refer to `resolvedFavorites`).
+    public mutating func moveFavorites(fromOffsets source: IndexSet, toOffset destination: Int) {
+        var list = resolvedFavorites
+        let moving = source.sorted().map { list[$0] }
+        for index in source.sorted(by: >) { list.remove(at: index) }
+        let insertAt = destination - source.filter { $0 < destination }.count
+        list.insert(contentsOf: moving, at: max(0, min(insertAt, list.count)))
+        favoriteStyleIDs = list
+    }
+
+    /// The favorites that exist in the catalog, in order (unknown ids are kept but skipped).
+    public func knownFavorites(in catalog: StyleCatalog) -> [StyleID] {
+        var seen = Set<StyleID>()
+        return resolvedFavorites.filter { catalog.contains($0) && seen.insert($0).inserted }
+    }
+
+    /// The styles on ⌃1…⌃9 (FR-013).
+    public func shortcutFavorites(in catalog: StyleCatalog) -> [StyleID] {
+        Array(knownFavorites(in: catalog).prefix(9))
     }
 
     public var lastFolder: RecentFolder? {

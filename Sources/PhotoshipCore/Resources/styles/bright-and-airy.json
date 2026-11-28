@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "bright-and-airy",
+  "name": "Bright & Airy",
+  "description": "Light, airy and soft with a delicate glow.",
+  "genre": "portrait",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 4,
+    "exposure": 0.35,
+    "contrast": -15,
+    "blackLift": 0.05,
+    "highlightRolloff": 0.4,
+    "saturation": -10
+  },
+  "effects": {
+    "glow": { "amount": 0.3, "radius": 0.6, "threshold": 0.65 }
+  }
+}

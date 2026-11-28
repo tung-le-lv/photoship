@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "alpine-clear",
+  "name": "Alpine Clear",
+  "description": "Crisp, clear air with cool blue skies.",
+  "genre": "landscape",
+  "sortIndex": 1,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -10,
+    "contrast": 15,
+    "toneCurve": [[0, 0], [0.25, 0.22], [0.5, 0.5], [0.75, 0.78], [1, 1]],
+    "highlightRolloff": 0.15,
+    "channelMix": [1, 0, 0, 0, 1, 0, -0.02, 0.04, 1.04],
+    "vibrance": 20
+  }
+}

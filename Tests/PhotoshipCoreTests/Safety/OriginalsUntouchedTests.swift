@@ -30,7 +30,7 @@ import Testing
         let photos = await session.currentSnapshot.photos
 
         // Thumbnails, plain and styled.
-        let renderer = StyleRenderer(catalog: .bundled)
+        let renderer = StyleTestSupport.renderer
         let thumbnails = ThumbnailService(diskCache: ThumbnailDiskCache(root: dir.file("thumbs")))
         thumbnails.setStyleTransform { image, assignment in renderer.render(image, assignment: assignment) }
         for photo in photos {

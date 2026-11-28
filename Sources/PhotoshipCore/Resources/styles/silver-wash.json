@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "silver-wash",
+  "name": "Silver Wash",
+  "description": "Low saturation and silvery contrast.",
+  "genre": "cinematic",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "contrast": 25,
+    "toneCurve": [[0, 0], [0.25, 0.2], [0.5, 0.5], [0.75, 0.8], [1, 1]],
+    "blackLift": 0.04,
+    "highlightRolloff": 0.3,
+    "saturation": -45
+  }
+}

@@ -1,8 +1,9 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "vivid",
   "name": "Vivid",
   "description": "High saturation and contrast for punchy, bright colors.",
+  "genre": "everyday",
   "sortIndex": 1,
   "kind": "color",
   "adjustments": {

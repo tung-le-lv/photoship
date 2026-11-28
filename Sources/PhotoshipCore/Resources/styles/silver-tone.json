@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "id": "silver-tone",
+  "name": "Silver Tone",
+  "description": "Cool, silvery toned black and white.",
+  "genre": "black-white",
+  "sortIndex": 4,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": 15,
+    "channelMix": [0.3, 0.59, 0.11, 0.3, 0.59, 0.11, 0.3, 0.59, 0.11],
+    "splitTone": { "shadowHue": 220, "shadowAmount": 0.18, "highlightHue": 210, "highlightAmount": 0.08 }
+  }
+}

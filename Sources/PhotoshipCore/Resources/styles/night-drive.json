@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "night-drive",
+  "name": "Night Drive",
+  "description": "Moody blue and violet night tones with glowing lights.",
+  "genre": "cinematic",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -25,
+    "tint": 10,
+    "exposure": -0.35,
+    "contrast": 20,
+    "saturation": -5,
+    "splitTone": { "shadowHue": 240, "shadowAmount": 0.3, "highlightHue": 300, "highlightAmount": 0.15 }
+  },
+  "effects": {
+    "glow": { "amount": 0.3, "radius": 0.4, "threshold": 0.6 }
+  }
+}

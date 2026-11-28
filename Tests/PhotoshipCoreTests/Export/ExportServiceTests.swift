@@ -13,7 +13,7 @@ final class JobBox: @unchecked Sendable {
 }
 
 enum ExportTestSupport {
-    static let renderer = StyleRenderer(catalog: .bundled)
+    static let renderer = StyleTestSupport.renderer
 
     /// Copies fixtures into a fresh source folder and returns Photos for them.
     static func sourceFolder(_ dir: TempDir, files: [(fixture: String, name: String)]) throws -> (URL, [Photo]) {

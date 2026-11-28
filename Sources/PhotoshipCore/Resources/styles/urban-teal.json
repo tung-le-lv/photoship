@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "urban-teal",
+  "name": "Urban Teal",
+  "description": "Cool teal shadows and city tones.",
+  "genre": "street",
+  "sortIndex": 1,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -10,
+    "contrast": 15,
+    "saturation": -10,
+    "splitTone": { "shadowHue": 185, "shadowAmount": 0.35, "highlightHue": 30, "highlightAmount": 0.1 }
+  }
+}

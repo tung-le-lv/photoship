@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "genres": [
+    { "id": "everyday", "name": "Everyday", "order": 0 },
+    { "id": "portrait", "name": "Portrait", "order": 1 },
+    { "id": "landscape", "name": "Landscape & Nature", "order": 2 },
+    { "id": "street", "name": "Street & Urban", "order": 3 },
+    { "id": "light", "name": "Light & Time of Day", "order": 4 },
+    { "id": "cinematic", "name": "Cinematic", "order": 5 },
+    { "id": "vintage", "name": "Vintage & Film Era", "order": 6 },
+    { "id": "black-white", "name": "Black & White", "order": 7 },
+    { "id": "food", "name": "Food & Product", "order": 8 },
+    { "id": "wedding", "name": "Wedding & Events", "order": 9 },
+    { "id": "travel", "name": "Travel & Seasons", "order": 10 },
+    { "id": "matte", "name": "Matte & Minimal", "order": 11 }
+  ]
+}

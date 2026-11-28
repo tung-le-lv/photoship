@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "moody-portrait",
+  "name": "Moody Portrait",
+  "description": "Dark, muted and dramatic with deep shadows.",
+  "genre": "portrait",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "exposure": -0.25,
+    "contrast": 20,
+    "toneCurve": [[0, 0], [0.25, 0.18], [0.5, 0.45], [0.75, 0.75], [1, 0.95]],
+    "saturation": -25,
+    "splitTone": { "shadowHue": 200, "shadowAmount": 0.12, "highlightHue": 35, "highlightAmount": 0.1 }
+  },
+  "effects": {
+    "vignette": { "amount": 0.35, "radius": 0.75 }
+  }
+}

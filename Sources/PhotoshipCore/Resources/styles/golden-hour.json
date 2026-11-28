@@ -1,9 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "golden-hour",
   "name": "Golden Hour",
   "description": "Warm amber tones and boosted warm colors.",
-  "sortIndex": 6,
+  "genre": "light",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "temperature": 30,

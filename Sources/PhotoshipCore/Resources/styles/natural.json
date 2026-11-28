@@ -1,9 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "natural",
   "name": "Natural",
   "description": "Gentle, accurate color with slightly lifted shadows.",
-  "sortIndex": 3,
+  "genre": "everyday",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "contrast": -5,

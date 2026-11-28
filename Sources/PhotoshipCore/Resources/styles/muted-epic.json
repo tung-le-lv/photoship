@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "muted-epic",
+  "name": "Muted Epic",
+  "description": "Desaturated, dramatic grading for big scenes.",
+  "genre": "cinematic",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -8,
+    "exposure": -0.1,
+    "contrast": 20,
+    "saturation": -30,
+    "splitTone": { "shadowHue": 200, "shadowAmount": 0.2, "highlightHue": 40, "highlightAmount": 0.15 }
+  },
+  "effects": {
+    "vignette": { "amount": 0.3, "radius": 0.8 }
+  }
+}

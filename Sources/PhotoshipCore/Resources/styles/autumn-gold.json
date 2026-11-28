@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "autumn-gold",
+  "name": "Autumn Gold",
+  "description": "Fiery oranges and golden foliage.",
+  "genre": "landscape",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 18,
+    "contrast": 8,
+    "channelMix": [1.08, 0.02, -0.1, 0.12, 0.86, 0.02, 0, 0, 1],
+    "vibrance": 25
+  }
+}

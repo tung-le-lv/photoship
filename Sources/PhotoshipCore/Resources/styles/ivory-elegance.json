@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "ivory-elegance",
+  "name": "Ivory Elegance",
+  "description": "Warm ivory whites and refined, muted color.",
+  "genre": "wedding",
+  "sortIndex": 1,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 10,
+    "contrast": -8,
+    "highlightRolloff": 0.45,
+    "saturation": -25,
+    "splitTone": { "highlightHue": 45, "highlightAmount": 0.18 }
+  }
+}

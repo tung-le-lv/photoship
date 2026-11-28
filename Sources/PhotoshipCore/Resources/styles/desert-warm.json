@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "desert-warm",
+  "name": "Desert Warm",
+  "description": "Sun-baked earth tones and warm sand.",
+  "genre": "landscape",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 25,
+    "tint": 5,
+    "contrast": 12,
+    "blackLift": 0.03,
+    "saturation": -5,
+    "splitTone": { "shadowHue": 15, "shadowAmount": 0.12, "highlightHue": 30, "highlightAmount": 0.25 }
+  }
+}

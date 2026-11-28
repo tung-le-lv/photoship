@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "cafe-warm",
+  "name": "Café Warm",
+  "description": "Cozy, warm café light with a soft glow.",
+  "genre": "food",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 22,
+    "tint": 4,
+    "contrast": -5,
+    "blackLift": 0.06,
+    "saturation": -8,
+    "splitTone": { "highlightHue": 40, "highlightAmount": 0.2 }
+  },
+  "effects": {
+    "glow": { "amount": 0.15, "radius": 0.6, "threshold": 0.75 }
+  }
+}

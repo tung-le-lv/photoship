@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "spring-bloom",
+  "name": "Spring Bloom",
+  "description": "Fresh pastel greens and blossom pinks.",
+  "genre": "travel",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "tint": 10,
+    "exposure": 0.15,
+    "contrast": -8,
+    "blackLift": 0.04,
+    "vibrance": 15,
+    "splitTone": { "shadowHue": 110, "shadowAmount": 0.1, "highlightHue": 330, "highlightAmount": 0.15 }
+  }
+}

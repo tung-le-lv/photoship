@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 2,
+  "id": "high-key",
+  "name": "High-Key",
+  "description": "Bright and clean with soft, open shadows.",
+  "genre": "portrait",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": { "exposure": 0.6, "contrast": -25, "blackLift": 0.1, "highlightRolloff": 0.5, "saturation": -15 }
+}

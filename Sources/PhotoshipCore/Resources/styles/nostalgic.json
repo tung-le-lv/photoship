@@ -1,9 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "nostalgic",
   "name": "Nostalgic",
   "description": "Warm, slightly faded colors with soft highlights, like an old print.",
-  "sortIndex": 2,
+  "genre": "vintage",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "temperature": 18,

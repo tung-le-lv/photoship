@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "cross-process",
+  "name": "Cross Process",
+  "description": "Shifted, high-contrast colors with yellow highlights.",
+  "genre": "vintage",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "tint": -10,
+    "contrast": 25,
+    "channelMix": [1.1, -0.05, -0.05, -0.02, 1.05, -0.03, 0.05, -0.1, 0.85],
+    "saturation": 15,
+    "splitTone": { "shadowHue": 200, "shadowAmount": 0.2, "highlightHue": 60, "highlightAmount": 0.25 }
+  }
+}

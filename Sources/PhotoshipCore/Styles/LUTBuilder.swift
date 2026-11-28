@@ -4,7 +4,7 @@ import simd
 /// The per-color part of a style (research R6, stage 1), evaluated on gamma-encoded RGB in 0...1.
 ///
 /// Adjustments run in a fixed order: white balance → exposure → contrast → tone curve → black lift
-/// → highlight roll-off → channel mix → saturation and vibrance → split toning. The result is baked
+/// → highlight roll-off → channel mix → saturation and vibrance → split toning → haze. The result is baked
 /// into a 3D LUT so rendering cost doesn't depend on how many adjustments a style uses.
 public struct ColorPipeline: Sendable {
     let kind: StyleKind
@@ -19,6 +19,7 @@ public struct ColorPipeline: Sendable {
     let saturation: Double
     let vibrance: Double
     let split: (shadow: SIMD3<Double>, shadowAmount: Double, highlight: SIMD3<Double>, highlightAmount: Double, balance: Double)?
+    let haze: (color: SIMD3<Double>, amount: Double)?
 
     static let luma = SIMD3<Double>(0.2126, 0.7152, 0.0722)
 
@@ -44,6 +45,13 @@ public struct ColorPipeline: Sendable {
             split = (Self.hueColor(s.shadowHue ?? 0), s.shadowAmount ?? 0, Self.hueColor(s.highlightHue ?? 0), s.highlightAmount ?? 0, s.balance ?? 0)
         } else {
             split = nil
+        }
+        if let h = a.haze, h.amount > 0 {
+            // A light, slightly desaturated haze color, warmer or cooler by `warmth`.
+            let w = h.warmth ?? 0
+            haze = (Self.clamp(SIMD3(0.88 + 0.06 * w, 0.88, 0.88 - 0.06 * w)), h.amount)
+        } else {
+            haze = nil
         }
     }
 
@@ -105,6 +113,12 @@ public struct ColorPipeline: Sendable {
             let highlightWeight = split.highlightAmount * y * y
             c += (split.shadow - simd_dot(split.shadow, Self.luma)) * shadowWeight * 0.6
             c += (split.highlight - simd_dot(split.highlight, Self.luma)) * highlightWeight * 0.6
+        }
+
+        // 10. Haze: pull toward the haze color, more in shadows and midtones (research R3).
+        if let haze {
+            let y = simd_dot(Self.clamp(c), Self.luma)
+            c += (haze.color - c) * haze.amount * (1 - 0.6 * y)
         }
 
         return Self.clamp(c)

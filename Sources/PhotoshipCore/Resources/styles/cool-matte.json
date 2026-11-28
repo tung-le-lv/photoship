@@ -1,9 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "cool-matte",
   "name": "Cool Matte",
   "description": "Cool tint, lifted blacks and reduced saturation.",
-  "sortIndex": 5,
+  "genre": "matte",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "temperature": -15,

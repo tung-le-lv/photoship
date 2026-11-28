@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 2,
+  "id": "teal-and-orange",
+  "name": "Teal & Orange",
+  "description": "Movie-style teal shadows and warm skin tones.",
+  "genre": "cinematic",
+  "sortIndex": 0,
+  "kind": "color",
+  "adjustments": {
+    "contrast": 15,
+    "saturation": 5,
+    "splitTone": { "shadowHue": 190, "shadowAmount": 0.4, "highlightHue": 30, "highlightAmount": 0.35 }
+  }
+}

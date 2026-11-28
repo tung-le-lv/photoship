@@ -1,9 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "sepia",
   "name": "Sepia",
   "description": "Warm brown toned black and white.",
-  "sortIndex": 8,
+  "genre": "black-white",
+  "sortIndex": 1,
   "kind": "monochrome",
   "adjustments": {
     "contrast": 5,

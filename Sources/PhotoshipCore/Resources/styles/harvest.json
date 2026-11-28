@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "harvest",
+  "name": "Harvest",
+  "description": "Rich golden harvest tones and warm earth.",
+  "genre": "travel",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 24,
+    "contrast": 12,
+    "saturation": 5,
+    "vibrance": 20,
+    "splitTone": { "shadowHue": 20, "shadowAmount": 0.15, "highlightHue": 40, "highlightAmount": 0.25 }
+  }
+}

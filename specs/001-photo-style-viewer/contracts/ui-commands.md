@@ -5,6 +5,10 @@ checks in [quickstart.md](../quickstart.md) are run against this table.
 
 ## Menu commands
 
+> **Style menu superseded by feature 002**: the Style rows below were replaced by genre submenus
+> and a Favorites submenu (⌃1…⌃9 on the first nine favorites). See
+> [002 ui-commands-delta.md](../../002-genre-style-library/contracts/ui-commands-delta.md).
+
 | Menu | Command | Shortcut | Enabled when | Requirement |
 |---|---|---|---|---|
 | File | Open Folder… | ⌘O | Always | FR-001 |

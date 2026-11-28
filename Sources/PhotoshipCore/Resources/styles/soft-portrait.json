@@ -1,9 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "soft-portrait",
   "name": "Soft Portrait",
   "description": "Low contrast, flattering skin tones and muted backgrounds.",
-  "sortIndex": 4,
+  "genre": "portrait",
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "temperature": 5,

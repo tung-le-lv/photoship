@@ -6,8 +6,12 @@ import Testing
 
 /// Shared helpers for style rendering tests.
 enum StyleTestSupport {
-    static let renderer = StyleRenderer(catalog: .bundled)
-    static let styleIDs = StyleCatalogTests.expectedOrder
+    /// A catalog whose LUT cache holds every style, so tests don't rebuild evicted LUTs
+    /// (building is slow in debug builds). The app keeps the 16-LUT limit.
+    static let catalog = StyleCatalog(directory: StyleCatalog.bundledDirectory!, lutCache: LUTCache(capacity: 128))
+    static let renderer = StyleRenderer(catalog: catalog)
+    /// Every bundled style, so new styles are covered automatically.
+    static let styleIDs = StyleCatalog.bundled.styles.map(\.id)
     /// References are stored at 256 px on the long edge to keep the repository small.
     static let referenceSize = 256
 

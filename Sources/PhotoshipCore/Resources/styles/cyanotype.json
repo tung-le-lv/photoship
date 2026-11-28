@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "cyanotype",
+  "name": "Cyanotype",
+  "description": "Deep blue print in the style of a blueprint.",
+  "genre": "black-white",
+  "sortIndex": 5,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": 10,
+    "blackLift": 0.06,
+    "channelMix": [0.3, 0.59, 0.11, 0.3, 0.59, 0.11, 0.3, 0.59, 0.11],
+    "splitTone": { "shadowHue": 215, "shadowAmount": 0.7, "highlightHue": 200, "highlightAmount": 0.5 }
+  }
+}

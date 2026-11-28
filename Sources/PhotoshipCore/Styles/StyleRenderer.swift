@@ -29,6 +29,9 @@ public final class StyleRenderer: Sendable {
         ])
 
         // Stage 2: spatial effects, sized relative to the image so preview and export match.
+        if let glow = style.definition.effects?.glow, glow.amount > 0 {
+            styled = Self.addGlow(to: styled, extent: extent, glow: glow)
+        }
         if let grain = style.definition.effects?.grain, grain.amount > 0 {
             styled = Self.addGrain(to: styled, extent: extent, grain: grain)
         }
@@ -60,6 +63,34 @@ public final class StyleRenderer: Sendable {
         let output = render(input, assignment: assignment)
         let space = colorSpace ?? image.colorSpace.flatMap { $0.model == .rgb ? $0 : nil } ?? RenderContext.sRGB
         return context.cgImage(output, colorSpace: space)
+    }
+
+    /// Soft light around highlights (research R3): isolate values above `threshold`, blur them by
+    /// `radius × 3%` of the short edge, and screen them back over the image scaled by `amount`.
+    static func addGlow(to image: CIImage, extent: CGRect, glow: Glow) -> CIImage {
+        let threshold = min(glow.threshold ?? 0.7, 0.98)
+        let k = 1 / (1 - threshold)
+        let sigma = max(1, min(extent.width, extent.height) * 0.03 * (glow.radius ?? 0.5))
+        let highlights = image
+            .applyingFilter("CIColorMatrix", parameters: [
+                "inputRVector": CIVector(x: k, y: 0, z: 0, w: 0),
+                "inputGVector": CIVector(x: 0, y: k, z: 0, w: 0),
+                "inputBVector": CIVector(x: 0, y: 0, z: k, w: 0),
+                "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
+                "inputBiasVector": CIVector(x: -threshold * k, y: -threshold * k, z: -threshold * k, w: 0),
+            ])
+            .applyingFilter("CIColorClamp")
+            .clampedToExtent()
+            .applyingGaussianBlur(sigma: sigma)
+            .cropped(to: extent)
+            .applyingFilter("CIColorMatrix", parameters: [
+                "inputRVector": CIVector(x: glow.amount, y: 0, z: 0, w: 0),
+                "inputGVector": CIVector(x: 0, y: glow.amount, z: 0, w: 0),
+                "inputBVector": CIVector(x: 0, y: 0, z: glow.amount, w: 0),
+                "inputAVector": CIVector(x: 0, y: 0, z: 0, w: 1),
+            ])
+        // Screen blend: black adds nothing, bright light lifts without clipping; alpha stays opaque.
+        return highlights.applyingFilter("CIScreenBlendMode", parameters: [kCIInputBackgroundImageKey: image])
     }
 
     /// Seeded luminance grain. The noise texture is scaled with the image's short edge, so a

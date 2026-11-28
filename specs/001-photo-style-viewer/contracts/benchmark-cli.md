@@ -25,7 +25,10 @@ swift run -c release photoship-bench [--generate] [--folder <path>] [--runs <n>]
 | `scan-cold` | Scan folder, read metadata, sort, decode the first 40 thumbnails, with all caches cleared | ≤ 1000 ms | SC-001 |
 | `scan-warm` | The same with the metadata index and thumbnail cache warm | ≤ 300 ms | SC-001 |
 | `viewer-open` | Downsampled decode of one photo to 3024×1964 | ≤ 200 ms | SC-003 |
-| `style-switch` | Render a 3024×1964 preview with each style in turn; worst style reported | ≤ 150 ms | SC-004 |
+| `style-switch` | Render a 3024×1964 preview with each style in turn (all catalog styles, LUTs warm); worst style reported | ≤ 150 ms | SC-004; 002 SC-002 |
+| `catalog-load` | Parse and validate every style file and genres.json, with no LUTs built | ≤ 50 ms | 002 SC-006, Constitution III |
+| `lut-cold` | First render of a style whose LUT isn't cached (3024×1964 preview); worst of 11 styles | ≤ 150 ms | 002 SC-002 |
+| `panel-previews` | 10 mini-previews at 192 px from a thumbnail, LUTs cold, rendered in parallel | ≤ 500 ms | 002 SC-003 |
 | `strength-drag` | Re-render the preview at 10 strengths in sequence; per-frame median | ≤ 33 ms | US4 |
 | `export-single` | Full-resolution render, encode, and commit of one 24 MP photo | ≤ 2000 ms | SC-005 |
 | `export-100` | Batch export of 100 photos with mixed styles | ≤ 60000 ms | SC-005 |

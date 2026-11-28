@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "warm-matte",
+  "name": "Warm Matte",
+  "description": "Warm tint, lifted blacks and soft color.",
+  "genre": "matte",
+  "sortIndex": 1,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 30,
+    "contrast": -10,
+    "blackLift": 0.12,
+    "saturation": -15,
+    "splitTone": { "highlightHue": 35, "highlightAmount": 0.2, "shadowHue": 25, "shadowAmount": 0.12 }
+  }
+}

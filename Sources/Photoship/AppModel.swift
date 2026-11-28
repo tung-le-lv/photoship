@@ -273,6 +273,36 @@ final class AppModel {
 
     // MARK: Styles (FR-011 to FR-019)
 
+    /// Styles on ⌃1…⌃9: the first nine known favorites (FR-013).
+    var shortcutStyleIDs: [StyleID] { settings.shortcutFavorites(in: catalog) }
+
+    // MARK: Finding styles (feature 002 US2)
+
+    /// Panel search text (data-model.md StyleSearch.query); not persisted.
+    var styleSearchText = ""
+
+    func isCollapsed(_ genre: GenreID) -> Bool { settings.isCollapsed(genre) }
+
+    func toggleCollapsed(_ genre: GenreID) { updateSettings { $0.toggleCollapsed(genre) } }
+
+    // MARK: Favorites (feature 002 US3)
+
+    /// Known favorites in the user's order.
+    var favorites: [Style] { settings.knownFavorites(in: catalog).compactMap { catalog.style($0) } }
+
+    func isFavorite(_ id: StyleID) -> Bool { settings.isFavorite(id) }
+
+    func toggleFavorite(_ id: StyleID) { updateSettings { $0.toggleFavorite(id) } }
+
+    /// Moves a favorite so it sits just before `target` (drag and drop in the Favorites section).
+    func moveFavorite(_ id: StyleID, before target: StyleID) {
+        updateSettings { settings in
+            let list = settings.resolvedFavorites
+            guard let from = list.firstIndex(of: id), let to = list.firstIndex(of: target) else { return }
+            settings.moveFavorites(fromOffsets: [from], toOffset: to)
+        }
+    }
+
     var styleNames: [StyleID: String] {
         Dictionary(uniqueKeysWithValues: catalog.styles.map { ($0.id, $0.name) })
     }

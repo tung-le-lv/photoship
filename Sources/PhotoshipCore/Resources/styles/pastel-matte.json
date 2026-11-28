@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "pastel-matte",
+  "name": "Pastel Matte",
+  "description": "Flat pastel tones with lifted blacks.",
+  "genre": "matte",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "tint": 8,
+    "exposure": 0.15,
+    "contrast": -15,
+    "blackLift": 0.14,
+    "saturation": -30,
+    "splitTone": { "shadowHue": 180, "shadowAmount": 0.1, "highlightHue": 320, "highlightAmount": 0.12 }
+  }
+}

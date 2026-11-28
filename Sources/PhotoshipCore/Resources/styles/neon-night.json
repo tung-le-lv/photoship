@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "neon-night",
+  "name": "Neon Night",
+  "description": "Vivid magenta and violet night lights that glow.",
+  "genre": "street",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "tint": 12,
+    "exposure": -0.15,
+    "contrast": 20,
+    "saturation": 35,
+    "vibrance": 25,
+    "splitTone": { "shadowHue": 270, "shadowAmount": 0.25, "highlightHue": 320, "highlightAmount": 0.15 }
+  },
+  "effects": {
+    "glow": { "amount": 0.4, "radius": 0.5, "threshold": 0.6 }
+  }
+}

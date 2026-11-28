@@ -1,9 +1,10 @@
 {
-  "schemaVersion": 1,
+  "schemaVersion": 2,
   "id": "monochrome",
   "name": "Monochrome",
   "description": "Black and white with rich midtones.",
-  "sortIndex": 7,
+  "genre": "black-white",
+  "sortIndex": 0,
   "kind": "monochrome",
   "adjustments": {
     "contrast": 15,

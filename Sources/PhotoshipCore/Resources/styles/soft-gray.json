@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "soft-gray",
+  "name": "Soft Gray",
+  "description": "Gentle, low-contrast black and white.",
+  "genre": "black-white",
+  "sortIndex": 3,
+  "kind": "monochrome",
+  "adjustments": {
+    "contrast": -25,
+    "blackLift": 0.08,
+    "highlightRolloff": 0.4,
+    "channelMix": [0.3, 0.59, 0.11, 0.3, 0.59, 0.11, 0.3, 0.59, 0.11]
+  }
+}

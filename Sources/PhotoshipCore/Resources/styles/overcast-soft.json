@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "overcast-soft",
+  "name": "Overcast Soft",
+  "description": "Soft, even light like a cloudy day.",
+  "genre": "light",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 6,
+    "exposure": 0.12,
+    "contrast": -22,
+    "blackLift": 0.06,
+    "saturation": -10,
+    "haze": { "amount": 0.12, "warmth": 0.4 }
+  }
+}

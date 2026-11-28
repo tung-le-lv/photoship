@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "blue-hour",
+  "name": "Blue Hour",
+  "description": "Deep twilight blues just after sunset.",
+  "genre": "light",
+  "sortIndex": 1,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -35,
+    "tint": 8,
+    "exposure": -0.2,
+    "contrast": 10,
+    "saturation": 5,
+    "splitTone": { "shadowHue": 230, "shadowAmount": 0.3, "highlightHue": 260, "highlightAmount": 0.1 }
+  }
+}

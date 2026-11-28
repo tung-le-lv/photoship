@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "seventies-warm",
+  "name": "Seventies Warm",
+  "description": "Warm, golden 70s film tones.",
+  "genre": "vintage",
+  "sortIndex": 2,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 28,
+    "tint": -6,
+    "blackLift": 0.08,
+    "channelMix": [1.04, 0.02, -0.06, 0.04, 0.96, 0, 0, 0.06, 0.9],
+    "saturation": -10
+  },
+  "effects": {
+    "grain": { "amount": 0.2, "size": 0.5, "seed": 9 }
+  }
+}

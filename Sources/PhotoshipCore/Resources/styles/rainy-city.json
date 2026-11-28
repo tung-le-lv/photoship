@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "id": "rainy-city",
+  "name": "Rainy City",
+  "description": "Cool, wet and quiet with a light haze.",
+  "genre": "street",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -24,
+    "exposure": -0.25,
+    "contrast": 8,
+    "blackLift": 0.04,
+    "saturation": -30,
+    "splitTone": { "shadowHue": 215, "shadowAmount": 0.3 },
+    "haze": { "amount": 0.18, "warmth": -0.6 }
+  }
+}

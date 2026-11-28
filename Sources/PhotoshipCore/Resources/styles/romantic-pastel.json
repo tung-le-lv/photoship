@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "romantic-pastel",
+  "name": "Romantic Pastel",
+  "description": "Soft pastels and a dreamy glow.",
+  "genre": "wedding",
+  "sortIndex": 0,
+  "kind": "color",
+  "adjustments": {
+    "tint": 8,
+    "exposure": 0.25,
+    "contrast": -20,
+    "blackLift": 0.08,
+    "saturation": -20,
+    "splitTone": { "shadowHue": 280, "shadowAmount": 0.08, "highlightHue": 340, "highlightAmount": 0.15 }
+  },
+  "effects": {
+    "glow": { "amount": 0.35, "radius": 0.7, "threshold": 0.65 }
+  }
+}

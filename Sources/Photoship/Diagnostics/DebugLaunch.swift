@@ -6,6 +6,7 @@ import PhotoshipCore
 ///
 ///     Photoship -PhotoshipOpenFolder <path> [-PhotoshipViewPhoto <index>] [-PhotoshipApplyStyle <styleID>]
 ///               [-PhotoshipSelectAll YES] [-PhotoshipShowPanel YES] [-PhotoshipExportTo <dir>]
+///               [-PhotoshipStyleSearch <text>] [-PhotoshipToggleFavorite <styleID>]
 ///               [-PhotoshipSnapshot <png path>]
 ///               [-PhotoshipQuitAfter <seconds>]
 ///
@@ -34,6 +35,8 @@ enum DebugLaunch {
                 if model.photos.indices.contains(index) { model.openViewer(model.photos[index].fileName) }
             }
             if defaults.bool(forKey: "PhotoshipShowPanel") { model.showStylePanel = true }
+            if let query = defaults.string(forKey: "PhotoshipStyleSearch") { model.styleSearchText = query }
+            if let favorite = defaults.string(forKey: "PhotoshipToggleFavorite") { model.toggleFavorite(favorite) }
             try? await Task.sleep(for: .seconds(2))
             if defaults.bool(forKey: "PhotoshipProbeWindow"), let window = NSApp.windows.first(where: { $0.isVisible }) {
                 // Double-click the empty middle of the title bar, through the real event queue.

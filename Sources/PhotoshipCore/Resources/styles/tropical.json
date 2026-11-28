@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "tropical",
+  "name": "Tropical",
+  "description": "Turquoise water and lush, saturated greens.",
+  "genre": "travel",
+  "sortIndex": 0,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 5,
+    "contrast": 12,
+    "channelMix": [1, 0, 0, -0.02, 1.04, -0.02, -0.04, 0.06, 1.04],
+    "saturation": 15,
+    "vibrance": 30
+  }
+}

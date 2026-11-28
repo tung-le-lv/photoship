@@ -52,4 +52,64 @@ import Testing
         try FileManager.default.removeItem(at: folder)
         #expect(BookmarkStore.resolve(bookmark) == nil)
     }
+
+    // MARK: Feature 002: collapsed genres and favorites
+
+    @Test func collapsedGenresToggleAndRoundTrip() throws {
+        var settings = AppSettings()
+        #expect(settings.collapsedGenres.isEmpty)
+        settings.toggleCollapsed("food")
+        settings.toggleCollapsed("wedding")
+        settings.toggleCollapsed("food")
+        #expect(settings.collapsedGenres == ["wedding"])
+        let store = AppDataStore(root: TempDir("settings").url)
+        try store.save(settings, to: AppSettings.relativePath)
+        #expect(store.load(AppSettings.self, from: AppSettings.relativePath).value.isCollapsed("wedding"))
+    }
+
+    @Test func collapsedGenresIgnoreDuplicatesAndOldFilesDecode() throws {
+        let dir = TempDir("settings")
+        let store = AppDataStore(root: dir.url)
+        let old = #"{"schemaVersion": 1, "recentFolders": []}"#
+        try Data(old.utf8).write(to: store.url(for: AppSettings.relativePath))
+        let (settings, outcome) = store.load(AppSettings.self, from: AppSettings.relativePath)
+        #expect(outcome == .loaded)
+        #expect(settings.collapsedGenres.isEmpty)
+        #expect(settings.favoriteStyleIDs == nil)
+        var dup = AppSettings()
+        dup.collapsedGenreIDs = ["food", "food", "unknown"]
+        #expect(dup.collapsedGenres == ["food", "unknown"])
+    }
+
+    @Test func favoritesDefaultToOriginalEightInOldShortcutOrder() {
+        let settings = AppSettings()
+        #expect(settings.favoriteStyleIDs == nil)
+        #expect(settings.resolvedFavorites == ["vivid", "nostalgic", "natural", "soft-portrait", "cool-matte", "golden-hour", "monochrome", "sepia"])
+        #expect(settings.shortcutFavorites(in: .bundled) == settings.resolvedFavorites)
+    }
+
+    @Test func favoritesAddRemoveAndMove() {
+        var settings = AppSettings()
+        settings.toggleFavorite("misty-morning")
+        #expect(settings.favoriteStyleIDs?.count == 9)
+        #expect(settings.resolvedFavorites.last == "misty-morning")
+        settings.toggleFavorite("vivid")
+        #expect(!settings.isFavorite("vivid"))
+        settings.toggleFavorite("noir-film")
+        settings.moveFavorites(fromOffsets: [settings.resolvedFavorites.count - 1], toOffset: 0)
+        #expect(settings.resolvedFavorites.first == "noir-film")
+        #expect(Set(settings.resolvedFavorites).count == settings.resolvedFavorites.count)
+    }
+
+    @Test func unknownFavoritesAreKeptButSkippedForShortcuts() throws {
+        var settings = AppSettings()
+        settings.favoriteStyleIDs = ["retired-style", "noir-film", "vivid"] + (0..<10).map { _ in "blue-hour" }
+        #expect(settings.knownFavorites(in: .bundled) == ["noir-film", "vivid", "blue-hour"])
+        #expect(settings.resolvedFavorites.first == "retired-style")
+        settings.favoriteStyleIDs = StyleCatalog.bundled.styles.prefix(12).map(\.id)
+        #expect(settings.shortcutFavorites(in: .bundled).count == 9)
+        let store = AppDataStore(root: TempDir("settings").url)
+        try store.save(settings, to: AppSettings.relativePath)
+        #expect(store.load(AppSettings.self, from: AppSettings.relativePath).value.favoriteStyleIDs == settings.favoriteStyleIDs)
+    }
 }
