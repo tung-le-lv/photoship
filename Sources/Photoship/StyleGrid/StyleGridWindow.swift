@@ -27,6 +27,8 @@ final class StyleGridModel {
     private(set) var rendered: [StyleID: CGImage] = [:]
     var selected: Set<StyleID> = []
     var tileSize: Double = 220
+    /// Search text: matches a style's name, its family's name or its description (StyleSearch).
+    var query = ""
     private(set) var exportState: ExportState = .idle
     @ObservationIgnored private var inflight: Set<StyleID> = []
 
@@ -194,6 +196,8 @@ struct StyleGridWindow: View {
             let created = StyleGridModel(request: request)
             #if DEBUG
             // -PhotoshipStyleDetail <styleID>: open that style full size (snapshots and manual checks).
+            // -PhotoshipStyleGridSearch <text>: start with that search (snapshots).
+            if let query = UserDefaults.standard.string(forKey: "PhotoshipStyleGridSearch") { created.query = query }
             if let styleID = UserDefaults.standard.string(forKey: "PhotoshipStyleDetail") {
                 created.openDetail(styleID, order: app.catalog.styles.map(\.id))
             }
@@ -206,6 +210,12 @@ struct StyleGridWindow: View {
 private struct StyleGridContent: View {
     let model: StyleGridModel
     @Environment(AppModel.self) private var app
+    @FocusState private var searchFocused: Bool
+
+    /// The styles shown: every style, or the search results in family order.
+    private var sections: [StyleSearch.Section] { StyleSearch.sections(in: app.catalog, query: model.query) }
+    private var searching: Bool { !StyleSearch.terms(model.query).isEmpty }
+    private var visibleIDs: [StyleID] { sections.flatMap { $0.styles.map(\.id) } }
 
     var body: some View {
         @Bindable var model = model
@@ -233,6 +243,9 @@ private struct StyleGridContent: View {
             }
         }
         .toolbar {
+            ToolbarItem(placement: .navigation) {
+                searchField
+            }
             ToolbarItem(placement: .status) {
                 Picker("Tile Size", selection: $model.tileSize) {
                     Image(systemName: "square.grid.4x3.fill").tag(160.0)
@@ -243,9 +256,13 @@ private struct StyleGridContent: View {
                 .help("Tile size")
             }
             ToolbarItem(placement: .primaryAction) {
-                Button(model.selected.count == app.catalog.styles.count ? "Deselect All" : "Select All") {
-                    model.selected = model.selected.count == app.catalog.styles.count ? [] : Set(app.catalog.styles.map(\.id))
+                // While searching, these act on the matching styles only.
+                let visible = Set(visibleIDs)
+                let allSelected = !visible.isEmpty && visible.isSubset(of: model.selected)
+                Button(allSelected ? "Deselect All" : "Select All") {
+                    if allSelected { model.selected.subtract(visible) } else { model.selected.formUnion(visible) }
                 }
+                .disabled(visible.isEmpty)
             }
             ToolbarItem(placement: .primaryAction) {
                 Button("Apply to Photo") {
@@ -267,13 +284,54 @@ private struct StyleGridContent: View {
         .task { await model.loadBase() }
     }
 
-    /// Every style, grouped by genre.
-    private var styleGrid: some View {
+    /// Search box: ⌘F focuses it, Esc clears it, Return opens the first match full size.
+    private var searchField: some View {
+        @Bindable var model = model
+        return HStack(spacing: 5) {
+            Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
+            TextField("Search styles or families", text: $model.query)
+                .textFieldStyle(.plain)
+                .focused($searchFocused)
+                .onSubmit { if let first = visibleIDs.first { model.openDetail(first, order: visibleIDs) } }
+                .onExitCommand { model.query = ""; searchFocused = false }
+            if !model.query.isEmpty {
+                Button { model.query = "" } label: { Image(systemName: "xmark.circle.fill") }
+                    .buttonStyle(.plain)
+                    .foregroundStyle(.secondary)
+                    .help("Clear search")
+                    .accessibilityLabel("Clear search")
+            }
+        }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 4)
+        .frame(width: 240)
+        .background(RoundedRectangle(cornerRadius: 6).fill(Color.primary.opacity(0.07)))
+        .background {
+            // ⌘F focuses the search box.
+            Button("") { searchFocused = true }
+                .keyboardShortcut("f")
+                .opacity(0)
+                .accessibilityHidden(true)
+        }
+        .help("Search styles by name, family or description (⌘F)")
+    }
+
+    /// Every style, grouped by family; only the matches while searching.
+    @ViewBuilder private var styleGrid: some View {
+        if sections.isEmpty {
+            ContentUnavailableView.search(text: model.query)
+        } else {
+            styleScroll
+        }
+    }
+
+    private var styleScroll: some View {
         ScrollView {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: model.tileSize, maximum: model.tileSize * 1.6), spacing: 12)],
                       alignment: .leading, spacing: 16) {
                 // Favorites first, in the user's order (same list as the style panel and ⌃1–⌃9).
-                let favorites = app.favorites
+                // Hidden while searching: matches show in their own family.
+                let favorites = searching ? [] : app.favorites
                 if !favorites.isEmpty {
                     Section {
                         // Prefixed IDs: the same styles also appear in their genre sections, and the
@@ -290,15 +348,16 @@ private struct StyleGridContent: View {
                             .padding(.top, 6)
                     }
                 }
-                // Opened from a genre section, ←/→ walks every style in grid order.
-                let allIDs = app.catalog.genres.flatMap { app.catalog.styles(in: $0.id).map(\.id) }
-                ForEach(app.catalog.genres) { genre in
+                // Opened from a family section, ←/→ walks every shown style in grid order.
+                let allIDs = visibleIDs
+                ForEach(sections) { section in
+                    let genre = section.genre
                     Section {
-                        ForEach(app.catalog.styles(in: genre.id)) { style in
+                        ForEach(section.styles) { style in
                             StyleGridTile(model: model, styleID: style.id, name: style.name, genre: genre.name, order: allIDs)
                         }
                     } header: {
-                        Text(genre.name)
+                        Text(searching ? "\(genre.name)  ·  \(section.styles.count)" : genre.name)
                             .font(.headline)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.top, 6)
