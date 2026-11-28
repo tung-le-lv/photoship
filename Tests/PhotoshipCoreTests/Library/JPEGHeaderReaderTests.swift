@@ -7,7 +7,7 @@ import Testing
     static let jpegFixtures = [
         "metadata/exif-full.jpg", "metadata/orientation-6.jpg", "metadata/tiff-date-only.jpg",
         "formats/sample.jpg", "formats/display-p3.jpg", "charts/scene-landscape.jpg",
-        "charts/scene-portrait.jpg", "folder-sample/a.jpg",
+        "charts/scene-portrait.jpg", "folder-sample/a.jpg", "metadata/offset-tokyo.jpg",
     ]
 
     @Test(arguments: jpegFixtures)

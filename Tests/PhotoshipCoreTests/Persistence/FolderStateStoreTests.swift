@@ -67,4 +67,63 @@ import Testing
         #expect(saved.assignments["a.jpg"]?.styleID == "vivid")
         #expect(saved.extra["futureFeature"] == .object(["enabled": .bool(true), "list": .array([.number(1), .number(2)])]))
     }
+
+    // MARK: Feature 003: zoom level, default sort, capture offset
+
+    @Test func zoomLevelRoundTripsAndKeepsThumbnailSizeForOlderBuilds() throws {
+        let dir = TempDir("state")
+        let dataStore = AppDataStore(root: dir.url)
+        let store = FolderStateStore(folderID: "z", dataStore: dataStore)
+        store.setZoomLevel(.month)
+        store.flush()
+        let saved = dataStore.load(FolderStateFile.self, from: "folders/z.json").value
+        #expect(saved.zoomLevel == .month)
+        let json = try String(contentsOf: dataStore.url(for: "folders/z.json"), encoding: .utf8)
+        #expect(json.contains(#""thumbnailSize" : "small""#))
+        #expect(FolderStateStore(folderID: "z", dataStore: dataStore).zoomLevel == .month)
+    }
+
+    @Test func zoomLevelMigratesFromThumbnailSize() throws {
+        let dir = TempDir("state")
+        let dataStore = AppDataStore(root: dir.url)
+        try FileManager.default.createDirectory(at: dir.file("folders"), withIntermediateDirectories: true)
+        let old = #"{"schemaVersion": 1, "folderID": "m", "sortOrder": "captureDateAscending", "thumbnailSize": "large", "photos": {}, "assignments": {}}"#
+        try Data(old.utf8).write(to: dataStore.url(for: "folders/m.json"))
+        let store = FolderStateStore(folderID: "m", dataStore: dataStore)
+        #expect(store.zoomLevel == .large)
+        // Pre-timeline files only had "oldest first" as the old default: they move to newest first.
+        #expect(store.sortOrder == .captureDateDescending)
+    }
+
+    @Test func sortOrderChosenInThisVersionIsKept() throws {
+        let dir = TempDir("state")
+        let dataStore = AppDataStore(root: dir.url)
+        let store = FolderStateStore(folderID: "k", dataStore: dataStore)
+        store.setSortOrder(.captureDateAscending)
+        store.flush()
+        #expect(FolderStateStore(folderID: "k", dataStore: dataStore).sortOrder == .captureDateAscending)
+        // A pre-timeline file with File Name sorting keeps it too.
+        let old = #"{"schemaVersion": 1, "folderID": "f", "sortOrder": "fileName", "thumbnailSize": "medium", "photos": {}, "assignments": {}}"#
+        try Data(old.utf8).write(to: dataStore.url(for: "folders/f.json"))
+        #expect(FolderStateStore(folderID: "f", dataStore: dataStore).sortOrder == .fileName)
+    }
+
+    @Test func newFoldersDefaultToNewestFirst() {
+        let store = FolderStateStore(folderID: "fresh", dataStore: AppDataStore(root: TempDir("state").url))
+        #expect(store.sortOrder == .captureDateDescending)
+        #expect(store.zoomLevel == .medium)
+    }
+
+    @Test func captureOffsetSurvivesTheIndex() {
+        let dir = TempDir("state")
+        let dataStore = AppDataStore(root: dir.url)
+        let store = FolderStateStore(folderID: "o", dataStore: dataStore)
+        var photo = Photo(fileID: 3, fileName: "t.jpg", format: .jpeg, fileSize: 9, modifiedAt: Date(timeIntervalSince1970: 1_700_000_000.5),
+                          captureDate: Date(timeIntervalSince1970: 1_717_252_200), loadState: .ready)
+        photo.captureUTCOffset = 32_400
+        store.replaceIndex(with: [photo])
+        store.flush()
+        let entry = FolderStateStore(folderID: "o", dataStore: dataStore).indexedPhoto(named: "t.jpg")
+        #expect(entry?.photo(named: "t.jpg").captureUTCOffset == 32_400)
+    }
 }

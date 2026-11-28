@@ -39,7 +39,8 @@ public enum ExportItemState: Sendable, Equatable {
 
 /// data-model.md ExportItem
 public struct ExportItem: Sendable, Identifiable, Equatable {
-    public var id: PhotoID { photoID }
+    /// Unique per photo and style, so one photo can be exported in several styles.
+    public var id: String { assignment.map { "\(photoID)#\($0.styleID)" } ?? photoID }
     public var photoID: PhotoID
     /// Snapshot taken when the job is created; later edits don't affect the export.
     public var assignment: StyleAssignment?
@@ -80,6 +81,20 @@ public struct ExportJob: Sendable, Identifiable {
 
     /// Builds a job from the selected photos in grid order. Photos without a (known) style and
     /// unreadable photos are skipped up front.
+    /// One photo in several styles (the style grid window): one item per known style, in the
+    /// given order. Each export gets its own name (`<base>-<styleID>.jpg`).
+    public static func makeVariants(photo: Photo, styleIDs: [StyleID], strength: Int = StyleAssignment.defaultStrength,
+                                    catalog: StyleCatalog, settings: ExportSettings,
+                                    destination: URL, sourceFolder: URL) -> ExportJob {
+        var seen = Set<StyleID>()
+        let items = styleIDs.filter { catalog.contains($0) && seen.insert($0).inserted }.map { styleID in
+            ExportItem(photoID: photo.fileName,
+                       assignment: StyleAssignment(photoID: photo.fileName, styleID: styleID, strength: strength),
+                       state: photo.loadState == .unreadable ? .skipped(.unreadableSource) : .queued)
+        }
+        return ExportJob(settings: settings, destination: destination, sourceFolder: sourceFolder, items: items)
+    }
+
     public static func make(photos: [Photo], assignments: [PhotoID: StyleAssignment], catalog: StyleCatalog,
                             settings: ExportSettings, destination: URL, sourceFolder: URL) -> ExportJob {
         let items = photos.map { photo -> ExportItem in

@@ -181,6 +181,13 @@ write(sample, to: "metadata/tiff-date-only.jpg", type: .jpeg, properties: [
     kCGImagePropertyTIFFDictionary: [kCGImagePropertyTIFFDateTime: "2023:02:03 04:05:06", kCGImagePropertyTIFFMake: "Photoship Test"],
 ])
 write(sample, to: "metadata/no-date.png", type: .png)
+// Taken in Tokyo late in the evening: local day differs from UTC and from most Macs' time zones.
+write(sample, to: "metadata/offset-tokyo.jpg", type: .jpeg, properties: [
+    kCGImagePropertyExifDictionary: [
+        kCGImagePropertyExifDateTimeOriginal: "2024:06:01 23:30:00",
+        kCGImagePropertyExifOffsetTimeOriginal: "+09:00",
+    ],
+])
 
 // folder-sample: a.jpg (Jan 3), b.heic (Jan 1), c.png (no date), d.tiff (Jan 2), plus noise.
 write(scene(width: 480, height: 320, warm: true), to: "folder-sample/a.jpg", type: .jpeg, properties: exif(date: "2024:01:03 10:00:00"))

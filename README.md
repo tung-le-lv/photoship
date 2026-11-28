@@ -1,3 +1,15 @@
+## Gallery
+
+Photos appear in a timeline: grouped by the day they were taken, newest first, uncropped, in rows
+that fill the window. Zoom between Large, Medium and Small days, then Week, Month and Year overviews,
+by pinching, with ⌘= and ⌘−, with ⌘1–⌘6, or with the toolbar's size and Day / Week / Month / Year
+controls. A scrubber on the right edge jumps through years and months. Hover a
+photo and click its circle to select it, or click a day's circle to select the whole day; the
+selection bar offers Styles and Export. Double-click a photo to open it in a separate window in
+every style at once; pick the ones you like and export them, or apply one to the photo.
+Double-click a style there to check it full size (← → for the next style, hold Space to compare
+with the original, Esc or Close to go back). See [specs/003-timeline-gallery](specs/003-timeline-gallery/spec.md).
+
 ## Styles
 
 56 built-in styles in 12 photography genres: Everyday, Portrait, Landscape & Nature, Street &

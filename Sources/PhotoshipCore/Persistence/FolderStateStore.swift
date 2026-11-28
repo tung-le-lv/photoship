@@ -23,6 +23,8 @@ public struct IndexedPhoto: Codable, Sendable, Equatable {
     public var modifiedAt: Date
     public var format: PhotoFormat
     public var captureDate: Date?
+    /// Optional key (specs/003 contracts/folder-state-additions.md).
+    public var captureUTCOffset: Int?
     public var pixelWidth: Int
     public var pixelHeight: Int
     public var orientation: UInt32
@@ -36,6 +38,7 @@ public struct IndexedPhoto: Codable, Sendable, Equatable {
         modifiedAt = photo.modifiedAt
         format = photo.format
         captureDate = photo.captureDate
+        captureUTCOffset = photo.captureUTCOffset
         pixelWidth = photo.pixelWidth
         pixelHeight = photo.pixelHeight
         orientation = photo.orientation
@@ -50,10 +53,12 @@ public struct IndexedPhoto: Codable, Sendable, Equatable {
     }
 
     public func photo(named name: String) -> Photo {
-        Photo(fileID: fileID, fileName: name, format: format, fileSize: fileSize, modifiedAt: modifiedAt,
-              captureDate: captureDate, pixelWidth: pixelWidth, pixelHeight: pixelHeight, orientation: orientation,
-              colorSpaceName: colorSpaceName, cameraModel: cameraModel,
-              loadState: unreadable == true ? .unreadable : .ready)
+        var photo = Photo(fileID: fileID, fileName: name, format: format, fileSize: fileSize, modifiedAt: modifiedAt,
+                          captureDate: captureDate, pixelWidth: pixelWidth, pixelHeight: pixelHeight, orientation: orientation,
+                          colorSpaceName: colorSpaceName, cameraModel: cameraModel,
+                          loadState: unreadable == true ? .unreadable : .ready)
+        photo.captureUTCOffset = captureUTCOffset
+        return photo
     }
 }
 
@@ -64,22 +69,34 @@ public struct FolderStateFile: VersionedFile, Equatable {
 
     public var schemaVersion: Int = FolderStateFile.currentSchemaVersion
     public var folderID: FolderID
-    public var sortOrder: PhotoSortOrder = .captureDateAscending
+    /// New folders default to newest first (specs/003 data-model.md PhotoFolder.sortOrder).
+    public var sortOrder: PhotoSortOrder = .captureDateDescending
+    /// Still written for older builds; derived from `zoomLevel`.
     public var thumbnailSize: ThumbnailSize = .medium
+    /// specs/003 data-model.md PhotoFolder.zoomLevel
+    public var zoomLevel: ZoomLevel = .medium
     public var photos: [String: IndexedPhoto] = [:]
     public var assignments: [String: AssignmentRecord] = [:]
     public var extra: [String: JSONValue] = [:]
 
     public init(folderID: FolderID) { self.folderID = folderID }
 
-    private static let knownKeys: Set<String> = ["schemaVersion", "folderID", "sortOrder", "thumbnailSize", "photos", "assignments"]
+    private static let knownKeys: Set<String> = ["schemaVersion", "folderID", "sortOrder", "thumbnailSize", "zoomLevel", "photos", "assignments"]
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: AnyCodingKey.self)
         schemaVersion = try c.decode(Int.self, forKey: AnyCodingKey("schemaVersion"))
         folderID = try c.decodeIfPresent(String.self, forKey: AnyCodingKey("folderID")) ?? ""
-        sortOrder = (try? c.decodeIfPresent(PhotoSortOrder.self, forKey: AnyCodingKey("sortOrder"))) ?? .captureDateAscending
+        // Saved sort orders are kept; only state without one defaults to newest first.
+        sortOrder = (try? c.decodeIfPresent(PhotoSortOrder.self, forKey: AnyCodingKey("sortOrder"))) ?? .captureDateDescending
         thumbnailSize = (try? c.decodeIfPresent(ThumbnailSize.self, forKey: AnyCodingKey("thumbnailSize"))) ?? .medium
+        // Migrates from feature 001's thumbnail size when absent.
+        let savedZoom = try? c.decodeIfPresent(ZoomLevel.self, forKey: AnyCodingKey("zoomLevel"))
+        zoomLevel = savedZoom ?? ZoomLevel(thumbnailSize)
+        // Files from before the timeline (no zoomLevel key) stored "oldest first" only because it
+        // was feature 001's default, so they move to the newest-first default. Orders saved by
+        // this version (which always writes zoomLevel) are the user's choice and are kept.
+        if savedZoom == nil, sortOrder == .captureDateAscending { sortOrder = .captureDateDescending }
         photos = try c.decodeIfPresent([String: IndexedPhoto].self, forKey: AnyCodingKey("photos")) ?? [:]
         assignments = try c.decodeIfPresent([String: AssignmentRecord].self, forKey: AnyCodingKey("assignments")) ?? [:]
         for key in c.allKeys where !Self.knownKeys.contains(key.stringValue) {
@@ -92,7 +109,8 @@ public struct FolderStateFile: VersionedFile, Equatable {
         try c.encode(schemaVersion, forKey: AnyCodingKey("schemaVersion"))
         try c.encode(folderID, forKey: AnyCodingKey("folderID"))
         try c.encode(sortOrder, forKey: AnyCodingKey("sortOrder"))
-        try c.encode(thumbnailSize, forKey: AnyCodingKey("thumbnailSize"))
+        try c.encode(zoomLevel.thumbnailSize, forKey: AnyCodingKey("thumbnailSize"))
+        try c.encode(zoomLevel, forKey: AnyCodingKey("zoomLevel"))
         try c.encode(photos, forKey: AnyCodingKey("photos"))
         try c.encode(assignments, forKey: AnyCodingKey("assignments"))
         for (key, value) in extra where !Self.knownKeys.contains(key) {
@@ -146,10 +164,14 @@ public final class FolderStateStore: @unchecked Sendable {
     // MARK: View preferences
 
     public var sortOrder: PhotoSortOrder { lock.withLock { file.sortOrder } }
-    public var thumbnailSize: ThumbnailSize { lock.withLock { file.thumbnailSize } }
+    public var thumbnailSize: ThumbnailSize { lock.withLock { file.zoomLevel.thumbnailSize } }
+    public var zoomLevel: ZoomLevel { lock.withLock { file.zoomLevel } }
 
     public func setSortOrder(_ order: PhotoSortOrder) { mutate { $0.sortOrder = order } }
-    public func setThumbnailSize(_ size: ThumbnailSize) { mutate { $0.thumbnailSize = size } }
+    public func setThumbnailSize(_ size: ThumbnailSize) { setZoomLevel(ZoomLevel(size)) }
+    public func setZoomLevel(_ level: ZoomLevel) {
+        mutate { $0.zoomLevel = level; $0.thumbnailSize = level.thumbnailSize }
+    }
 
     // MARK: Style assignments (data-model.md StyleAssignment)
 

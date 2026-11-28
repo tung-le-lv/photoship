@@ -33,8 +33,17 @@ final class AppModel {
     private(set) var photos: [Photo] = []
     private(set) var sortOrder: PhotoSortOrder = .captureDateAscending
     private(set) var thumbnailSize: ThumbnailSize = .medium
+    /// Timeline zoom level, remembered per folder (specs/003 data-model.md PhotoFolder.zoomLevel).
+    private(set) var zoomLevel: ZoomLevel = .medium
+    /// The day-grouped size to return to when switching back to Day from Week, Month or Year.
+    private(set) var lastDayZoomLevel: ZoomLevel = .medium
     @ObservationIgnored private(set) var session: FolderSession?
     @ObservationIgnored private var photoPositions: [PhotoID: Int] = [:]
+    /// Timeline sections for the grid (specs/003 TimelineGrouping), and their flattened order,
+    /// which the viewer's arrow keys follow (FR-019).
+    private(set) var sections: [DateSection] = []
+    @ObservationIgnored private(set) var timelineOrder: [PhotoID] = []
+    @ObservationIgnored private var timelinePositions: [PhotoID: Int] = [:]
     @ObservationIgnored private var folderAccess: SecurityScopedAccess?
     @ObservationIgnored private var snapshotTask: Task<Void, Never>?
     @ObservationIgnored private var folderOpenSignpost: OSSignpostIntervalState?
@@ -44,7 +53,12 @@ final class AppModel {
 
     var route: Route = .grid
     var zoomMode: ZoomMode = .fit
-    var selection: Set<PhotoID> = []
+    var selection: Set<PhotoID> = [] {
+        didSet { if selection.isEmpty { selectionAnchor = nil } }
+    }
+    /// The last photo clicked or circle-toggled; ⇧-click ranges start here
+    /// (specs/003 data-model.md AppModel.selectionAnchor).
+    @ObservationIgnored var selectionAnchor: PhotoID?
     /// Photo the grid should focus and scroll to (e.g. after leaving the viewer).
     var focusedPhotoID: PhotoID?
     /// The window's undo manager, set by the root view.
@@ -181,6 +195,9 @@ final class AppModel {
         availability = nil
         photos = []
         photoPositions = [:]
+        sections = []
+        timelineOrder = []
+        timelinePositions = [:]
         assignments = [:]
         selection = []
         route = .grid
@@ -192,7 +209,9 @@ final class AppModel {
         photos = snapshot.photos
         sortOrder = snapshot.sortOrder
         thumbnailSize = snapshot.thumbnailSize
+        zoomLevel = snapshot.zoomLevel
         photoPositions = Dictionary(uniqueKeysWithValues: photos.enumerated().map { ($1.fileName, $0) })
+        regroup()
         // The session prunes and renames assignments as files change.
         if let store = session?.store {
             let current = store.allAssignments
@@ -230,8 +249,63 @@ final class AppModel {
     }
 
     func setThumbnailSize(_ size: ThumbnailSize) {
-        guard let session else { return }
-        Task { await session.setThumbnailSize(size) }
+        setZoomLevel(ZoomLevel(size))
+    }
+
+    func setZoomLevel(_ level: ZoomLevel) {
+        guard let session, level != zoomLevel else { return }
+        if zoomLevel.grouping == .day { lastDayZoomLevel = zoomLevel }
+        zoomLevel = level   // immediate, so the grid re-flows without waiting for the snapshot
+        regroup()
+        Task { await session.setZoomLevel(level) }
+    }
+
+    func zoomIn() { if let level = zoomLevel.zoomedIn { setZoomLevel(level) } }
+    func zoomOut() { if let level = zoomLevel.zoomedOut { setZoomLevel(level) } }
+
+    /// Rebuilds timeline sections from the sorted photos (FR-001 to FR-003, FR-007).
+    private func regroup() {
+        let grouped = TimelineGrouping.sections(photos: photos, sortOrder: sortOrder, zoom: zoomLevel)
+        if grouped != sections { sections = grouped }
+        timelineOrder = grouped.flatMap(\.photoIDs)
+        timelinePositions = Dictionary(uniqueKeysWithValues: timelineOrder.enumerated().map { ($1, $0) })
+    }
+
+    // MARK: Style grid window
+
+    /// Set to ask the UI to open a style grid window (opening windows needs SwiftUI's openWindow).
+    var styleGridRequest: StyleGridRequest?
+
+    /// Opens a window showing the photo in every style (double-click, or Style ▸ Try All Styles…).
+    func openStyleGrid(_ id: PhotoID) {
+        guard let folderURL, let photo = photo(id), photo.loadState != .unreadable else { return }
+        styleGridRequest = StyleGridRequest(folderPath: folderURL.path, photoID: id)
+    }
+
+    // MARK: Timeline selection (specs/003 US3)
+
+    /// While anything is selected, clicks toggle instead of opening (FR-015).
+    var isSelectionMode: Bool { !selection.isEmpty }
+
+    func toggleSelection(_ id: PhotoID) {
+        if selection.contains(id) { selection.remove(id) } else { selection.insert(id) }
+        selectionAnchor = selection.isEmpty ? nil : id
+    }
+
+    /// ⇧-click: selects from the anchor to `id` in timeline order, across sections.
+    func extendSelection(to id: PhotoID) {
+        guard let anchor = selectionAnchor else {
+            toggleSelection(id)
+            return
+        }
+        selection.formUnion(TimelineSelection.range(from: anchor, to: id, in: timelineOrder))
+    }
+
+    /// The heading circle: selects the whole section, or deselects it when all are selected (FR-014).
+    func toggleSection(_ sectionID: String) {
+        guard let section = sections.first(where: { $0.id == sectionID }) else { return }
+        selection = TimelineSelection.toggleSection(section.photoIDs, selection: selection)
+        if !selection.isEmpty, selectionAnchor == nil { selectionAnchor = section.photoIDs.first }
     }
 
     // MARK: Navigation
@@ -242,7 +316,8 @@ final class AppModel {
         photoPositions[id].map { photos[$0] }
     }
 
-    func position(of id: PhotoID) -> Int? { photoPositions[id] }
+    /// Position in timeline order (the viewer's "3 of 7").
+    func position(of id: PhotoID) -> Int? { timelinePositions[id] }
 
     var viewedPhotoID: PhotoID? {
         if case .viewer(let id) = route { return id }
@@ -255,20 +330,21 @@ final class AppModel {
         route = .viewer(id)
     }
 
+    /// Back to the grid with the photo scrolled into view. It isn't selected: selecting would
+    /// switch the timeline into selection mode (specs/003 FR-015).
     func closeViewer() {
         guard case .viewer(let id) = route else { return }
         route = .grid
-        selection = [id]
         focusedPhotoID = id
     }
 
-    /// Moves to the next (+1) or previous (-1) photo in grid order (FR-007).
+    /// Moves to the next (+1) or previous (-1) photo in timeline order (001 FR-007, 003 FR-019).
     func showAdjacent(_ delta: Int) {
-        guard case .viewer(let id) = route, let index = photoPositions[id] else { return }
+        guard case .viewer(let id) = route, let index = timelinePositions[id] else { return }
         let next = index + delta
-        guard photos.indices.contains(next) else { return }
+        guard timelineOrder.indices.contains(next) else { return }
         zoomMode = .fit
-        route = .viewer(photos[next].fileName)
+        route = .viewer(timelineOrder[next])
     }
 
     // MARK: Styles (FR-011 to FR-019)

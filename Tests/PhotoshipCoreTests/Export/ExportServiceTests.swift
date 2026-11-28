@@ -147,4 +147,31 @@ enum ExportTestSupport {
         _ = await ExportService(renderer: ExportTestSupport.renderer).run(job)
         #expect(!FileManager.default.fileExists(atPath: stale.path))
     }
+
+    // MARK: Style grid window: one photo, many styles
+
+    @Test func variantsExportOneFilePerStyle() async throws {
+        let dir = TempDir("export")
+        let (folder, photos) = try ExportTestSupport.sourceFolder(dir, files: [("charts/scene-landscape.jpg", "IMG_0042.jpg")])
+        let dest = try ExportTestSupport.destination(dir)
+        let job = ExportJob.makeVariants(photo: photos[0], styleIDs: ["blue-hour", "noir-film", "blue-hour", "no-such-style", "vivid"],
+                                         catalog: ExportTestSupport.renderer.catalog, settings: ExportSettings(),
+                                         destination: dest, sourceFolder: folder)
+        #expect(job.items.count == 3)   // duplicates and unknown styles dropped
+        #expect(Set(job.items.map(\.id)).count == 3)
+        let result = await ExportService(renderer: ExportTestSupport.renderer).run(job)
+        #expect(result.state == .completed)
+        let names = try FileManager.default.contentsOfDirectory(atPath: dest.path).sorted()
+        #expect(names == ["IMG_0042-blue-hour.jpg", "IMG_0042-noir-film.jpg", "IMG_0042-vivid.jpg"])
+    }
+
+    @Test func variantsOfAnUnreadablePhotoAreSkipped() throws {
+        let dir = TempDir("export")
+        var photo = Photo(fileID: 1, fileName: "broken.jpg", format: .jpeg, fileSize: 1, modifiedAt: Date())
+        photo.loadState = .unreadable
+        let job = ExportJob.makeVariants(photo: photo, styleIDs: ["vivid", "sepia"], catalog: ExportTestSupport.renderer.catalog,
+                                         settings: ExportSettings(), destination: dir.url, sourceFolder: dir.url)
+        #expect(job.totalCount == 0)
+        #expect(job.items.allSatisfy { $0.state == .skipped(.unreadableSource) })
+    }
 }

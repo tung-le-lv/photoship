@@ -71,11 +71,14 @@ enum JPEGHeaderReader {
                 guard (1...8).contains(orientation) else { return nil }
                 let swapped = (5...8).contains(orientation)
                 var captureDate: Date?
+                var offset: String?
                 if let original = exif?.dateTimeOriginal {
-                    captureDate = PhotoMetadataReader.parseExifDate(original, offset: exif?.offsetTimeOriginal)
+                    offset = exif?.offsetTimeOriginal
+                    captureDate = PhotoMetadataReader.parseExifDate(original, offset: offset)
                 }
                 if captureDate == nil, let dateTime = exif?.dateTime {
-                    captureDate = PhotoMetadataReader.parseExifDate(dateTime, offset: exif?.offsetTime)
+                    offset = exif?.offsetTime
+                    captureDate = PhotoMetadataReader.parseExifDate(dateTime, offset: offset)
                 }
                 let model = exif?.model?.trimmingCharacters(in: .whitespacesAndNewlines)
                 return PhotoMetadata(captureDate: captureDate,
@@ -83,7 +86,8 @@ enum JPEGHeaderReader {
                                      pixelHeight: swapped ? width : height,
                                      orientation: orientation,
                                      cameraModel: model?.isEmpty == false ? model : nil,
-                                     colorSpaceName: profileName)
+                                     colorSpaceName: profileName,
+                                     captureUTCOffset: captureDate == nil ? nil : offset.flatMap(PhotoMetadataReader.utcOffsetSeconds))
             default:
                 break
             }

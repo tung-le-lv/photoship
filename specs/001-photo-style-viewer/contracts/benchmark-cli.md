@@ -7,12 +7,13 @@ painted) are checked by hand as described in [quickstart.md](../quickstart.md).
 ## Usage
 
 ```text
-swift run -c release photoship-bench [--generate] [--folder <path>] [--runs <n>] [--json <path>] [--only <metric,...>]
+swift run -c release photoship-bench [--generate [--count <n>]] [--folder <path>] [--runs <n>] [--json <path>] [--only <metric,...>]
 ```
 
 | Option | Default | Meaning |
 |---|---|---|
 | `--generate` | off | Create the 1,000 × 24 MP synthetic JPEG folder in `~/Library/Caches/photoship-bench/folder-1000/` if it doesn't exist. 50 distinct files are written; the other 950 are APFS clones. Each is a separate file that the app reads independently, but they share disk blocks, so the folder uses about 300 MB instead of about 8 GB |
+| `--count <n>` | 1000 | With `--generate`: how many photos (for example 10000 for the timeline checks), written to `folder-<n>/`. Photos carry no EXIF capture date; each file's modification date (which the app uses for undated photos) is spread over 4 years, and setting it changes metadata only, so clones stay nearly free on disk |
 | `--folder <path>` | the generated folder | Benchmark against any folder instead. The folder is only read |
 | `--runs <n>` | 5 | Runs per metric. The reported value is the median |
 | `--json <path>` | none | Also write the results as JSON |
@@ -28,6 +29,7 @@ swift run -c release photoship-bench [--generate] [--folder <path>] [--runs <n>]
 | `style-switch` | Render a 3024×1964 preview with each style in turn (all catalog styles, LUTs warm); worst style reported | ≤ 150 ms | SC-004; 002 SC-002 |
 | `catalog-load` | Parse and validate every style file and genres.json, with no LUTs built | ≤ 50 ms | 002 SC-006, Constitution III |
 | `lut-cold` | First render of a style whose LUT isn't cached (3024×1964 preview); worst of 11 styles | ≤ 150 ms | 002 SC-002 |
+| `timeline-layout` | Group and lay out 10,000 synthetic photos (mixed shapes, 400 days) at 1,400 pt for each zoom level; worst reported | ≤ 16 ms | 003 SC-003, research R9 |
 | `panel-previews` | 10 mini-previews at 192 px from a thumbnail, LUTs cold, rendered in parallel | ≤ 500 ms | 002 SC-003 |
 | `strength-drag` | Re-render the preview at 10 strengths in sequence; per-frame median | ≤ 33 ms | US4 |
 | `export-single` | Full-resolution render, encode, and commit of one 24 MP photo | ≤ 2000 ms | SC-005 |

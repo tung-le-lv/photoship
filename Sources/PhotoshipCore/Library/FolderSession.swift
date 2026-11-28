@@ -8,6 +8,7 @@ public actor FolderSession {
         public var photos: [Photo]
         public var sortOrder: PhotoSortOrder
         public var thumbnailSize: ThumbnailSize
+        public var zoomLevel: ZoomLevel
     }
 
     public nonisolated let url: URL
@@ -58,6 +59,11 @@ public actor FolderSession {
 
     public func setThumbnailSize(_ size: ThumbnailSize) {
         store.setThumbnailSize(size)
+        emit()
+    }
+
+    public func setZoomLevel(_ level: ZoomLevel) {
+        store.setZoomLevel(level)
         emit()
     }
 
@@ -161,7 +167,8 @@ public actor FolderSession {
         Snapshot(availability: availability,
                  photos: PhotoSorter.sorted(Array(photos.values), by: store.sortOrder),
                  sortOrder: store.sortOrder,
-                 thumbnailSize: store.thumbnailSize)
+                 thumbnailSize: store.thumbnailSize,
+                 zoomLevel: store.zoomLevel)
     }
 
     private func emit() {

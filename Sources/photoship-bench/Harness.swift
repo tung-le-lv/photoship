@@ -22,12 +22,13 @@ struct BenchContext: Sendable {
 
 enum MetricRegistry {
     static var all: [Metric] {
-        BrowseMetrics.all + StyleMetrics.all + ExportMetrics.all + StrengthMetrics.all
+        BrowseMetrics.all + TimelineMetrics.all + StyleMetrics.all + ExportMetrics.all + StrengthMetrics.all
     }
 }
 
 struct Options {
     var generate = false
+    var count = BenchFolder.photoCount
     var folder: URL?
     var runs = 5
     var jsonPath: URL?
@@ -39,6 +40,11 @@ struct Options {
         while let arg = iterator.next() {
             switch arg {
             case "--generate": options.generate = true
+            case "--count":
+                guard let v = iterator.next(), let n = Int(v), n >= BenchFolder.uniqueCount else {
+                    throw UsageError("--count needs an integer >= \(BenchFolder.uniqueCount)")
+                }
+                options.count = n
             case "--folder":
                 guard let v = iterator.next() else { throw UsageError("--folder needs a path") }
                 options.folder = URL(fileURLWithPath: (v as NSString).expandingTildeInPath)
@@ -64,7 +70,7 @@ struct Options {
 struct UsageError: Error {
     let message: String?
     init(_ message: String?) { self.message = message }
-    static let usage = "usage: photoship-bench [--generate] [--folder <path>] [--runs <n>] [--json <path>] [--only <metric,...>]"
+    static let usage = "usage: photoship-bench [--generate [--count <n>]] [--folder <path>] [--runs <n>] [--json <path>] [--only <metric,...>]"
 }
 
 struct Result: Codable {
@@ -141,8 +147,19 @@ func median(_ values: [Double]) -> Double {
 }
 
 enum BenchFolder {
-    static let defaultURL: URL = FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
-        .appendingPathComponent("photoship-bench/folder-1000", isDirectory: true)
+    static let defaultURL: URL = url(count: photoCount)
+
+    static func url(count: Int) -> URL {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask)[0]
+            .appendingPathComponent("photoship-bench/folder-\(count)", isDirectory: true)
+    }
+
+    /// Capture date for photo `i`, spread over 4 years in a shuffled order.
+    static func captureDate(_ i: Int, count: Int) -> Date {
+        let start = Date(timeIntervalSince1970: 1_600_000_000)   // Sep 2020
+        let span = 4.0 * 365 * 86_400
+        return start.addingTimeInterval(Double((i * 7919) % count) / Double(count) * span)
+    }
 
     static let photoCount = 1000
 
@@ -175,7 +192,6 @@ enum BenchFolder {
         let formatter = DateFormatter()
         formatter.dateFormat = "yyyy:MM:dd HH:mm:ss"
         formatter.locale = Locale(identifier: "en_US_POSIX")
-        let start = Date(timeIntervalSince1970: 1_700_000_000)
         func name(_ i: Int) -> URL { folder.appendingPathComponent(String(format: "IMG_%04d.jpg", i)) }
         for i in 0..<min(uniqueCount, count) {
             let url = name(i)
@@ -183,9 +199,8 @@ enum BenchFolder {
             let source = CGImageSourceCreateWithData(baseData[i % baseData.count] as CFData, nil)!
             let metadata = CGImageMetadataCreateMutable()
             // Shuffle dates so capture order differs from name order.
-            let date = start.addingTimeInterval(Double((i * 7919) % count) * 3600)
-            CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyExifDictionary,
-                                                         kCGImagePropertyExifDateTimeOriginal, formatter.string(from: date) as CFString)
+            let date = captureDate(i, count: count)
+            _ = date // dated by modification date below (see the clone loop)
             CGImageMetadataSetValueMatchingImageProperty(metadata, kCGImagePropertyTIFFDictionary,
                                                          kCGImagePropertyTIFFModel, "BenchCam" as CFString)
             let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.jpeg.identifier as CFString, 1, nil)!
@@ -202,7 +217,13 @@ enum BenchFolder {
             if clonefile(original.path, url.path, 0) != 0 {
                 try fm.copyItem(at: original, to: url)
             }
-            if i % 100 == 99 { print("  \(i + 1)/\(count)") }
+            if i % 1000 == 999 { print("  \(i + 1)/\(count)") }
+        }
+        // Timeline dates come from modification dates (metadata only, so clones keep sharing
+        // their blocks). Patching EXIF bytes inside clones proved unreliable: ImageIO's mapped
+        // reads could still see the original's shared pages.
+        for i in 0..<count {
+            try fm.setAttributes([.modificationDate: captureDate(i, count: count)], ofItemAtPath: name(i).path)
         }
     }
 

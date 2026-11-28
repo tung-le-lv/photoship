@@ -9,6 +9,8 @@ public struct PhotoMetadata: Sendable, Equatable {
     public var orientation: UInt32
     public var cameraModel: String?
     public var colorSpaceName: String?
+    /// UTC offset in seconds from EXIF OffsetTimeOriginal / OffsetTime (data-model.md Photo.captureUTCOffset).
+    public var captureUTCOffset: Int? = nil
 }
 
 /// Reads photo metadata without decoding pixels (research R4).
@@ -34,11 +36,14 @@ public enum PhotoMetadataReader {
         let exif = props[kCGImagePropertyExifDictionary] as? [CFString: Any]
         let tiff = props[kCGImagePropertyTIFFDictionary] as? [CFString: Any]
         var captureDate: Date?
+        var offset: String?
         if let original = exif?[kCGImagePropertyExifDateTimeOriginal] as? String {
-            captureDate = parseExifDate(original, offset: exif?[kCGImagePropertyExifOffsetTimeOriginal] as? String)
+            offset = exif?[kCGImagePropertyExifOffsetTimeOriginal] as? String
+            captureDate = parseExifDate(original, offset: offset)
         }
         if captureDate == nil, let tiffDate = tiff?[kCGImagePropertyTIFFDateTime] as? String {
-            captureDate = parseExifDate(tiffDate, offset: exif?[kCGImagePropertyExifOffsetTime] as? String)
+            offset = exif?[kCGImagePropertyExifOffsetTime] as? String
+            captureDate = parseExifDate(tiffDate, offset: offset)
         }
         let model = (tiff?[kCGImagePropertyTIFFModel] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines)
         return PhotoMetadata(
@@ -47,7 +52,8 @@ public enum PhotoMetadataReader {
             pixelHeight: swapped ? rawWidth : rawHeight,
             orientation: orientation,
             cameraModel: model?.isEmpty == false ? model : nil,
-            colorSpaceName: props[kCGImagePropertyProfileName] as? String
+            colorSpaceName: props[kCGImagePropertyProfileName] as? String,
+            captureUTCOffset: captureDate == nil ? nil : offset.flatMap(utcOffsetSeconds)
         )
     }
 
@@ -57,6 +63,7 @@ public enum PhotoMetadataReader {
                           fileSize: file.fileSize, modifiedAt: file.modifiedAt)
         if let meta = read(folder.appendingPathComponent(file.name)) {
             photo.captureDate = meta.captureDate
+            photo.captureUTCOffset = meta.captureUTCOffset
             photo.pixelWidth = meta.pixelWidth
             photo.pixelHeight = meta.pixelHeight
             photo.orientation = meta.orientation
@@ -97,6 +104,11 @@ public enum PhotoMetadataReader {
         var calendar = Calendar(identifier: .gregorian)
         calendar.timeZone = components.timeZone!
         return calendar.date(from: components)
+    }
+
+    /// "+09:00" → 32400; nil for anything else.
+    static func utcOffsetSeconds(_ offset: String) -> Int? {
+        timeZone(fromOffset: offset)?.secondsFromGMT()
     }
 
     static func timeZone(fromOffset offset: String) -> TimeZone? {

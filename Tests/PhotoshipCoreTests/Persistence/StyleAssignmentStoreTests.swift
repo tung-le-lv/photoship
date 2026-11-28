@@ -117,8 +117,12 @@ import Testing
         await session.open()
         let snapshot = await session.currentSnapshot
         #expect(snapshot.availability == .available)
-        // b (Jan 1), d (Jan 2), a (Jan 3), then undated files by modification date.
-        #expect(Array(snapshot.photos.map(\.fileName).prefix(3)) == ["b.heic", "d.tiff", "a.jpg"])
+        // New folders default to newest first (feature 003): undated files (modified just now)
+        // come first, then a (Jan 3), d (Jan 2), b (Jan 1).
+        #expect(snapshot.sortOrder == .captureDateDescending)
+        #expect(Array(snapshot.photos.map(\.fileName).suffix(3)) == ["a.jpg", "d.tiff", "b.heic"])
+        await session.setSortOrder(.captureDateAscending)
+        #expect(Array(await session.currentSnapshot.photos.map(\.fileName).prefix(3)) == ["b.heic", "d.tiff", "a.jpg"])
         #expect(snapshot.photos.first { $0.fileName == "broken.jpg" }?.loadState == .unreadable)
         await session.close()
     }

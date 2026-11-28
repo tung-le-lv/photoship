@@ -54,12 +54,25 @@ struct PhotoshipApp: App {
         // Compact title bar: title and toolbar share one short row.
         .windowToolbarStyle(.unifiedCompact)
         .commands { AppCommands(model: appDelegate.model) }
+
+        // One window per photo, showing it in every style (double-click a photo).
+        WindowGroup("Styles", id: "style-grid", for: StyleGridRequest.self) { $request in
+            if let request {
+                StyleGridWindow(request: request)
+                    .environment(appDelegate.model)
+            }
+        }
+        .defaultSize(width: 1100, height: 800)
+        // Same compact title bar as the main window; the default tall style draws its separator
+        // through the middle of the bar.
+        .windowToolbarStyle(.unifiedCompact)
     }
 }
 
 struct RootView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.undoManager) private var undoManager
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         content
@@ -67,6 +80,11 @@ struct RootView: View {
             .toolbar { toolbar }
             .onAppear { model.undoManager = undoManager }
             .onChange(of: undoManager) { _, manager in model.undoManager = manager }
+            .onChange(of: model.styleGridRequest) { _, request in
+                guard let request else { return }
+                openWindow(id: "style-grid", value: request)
+                model.styleGridRequest = nil
+            }
     }
 
     @ViewBuilder private var content: some View {
@@ -92,9 +110,45 @@ struct RootView: View {
                     .help("Back to grid (Esc)")
             }
         }
+        // Timeline zoom levels (specs/003 FR-009); the selection count moved to SelectionBar.
         ToolbarItem(placement: .status) {
-            if !model.selection.isEmpty, model.viewedPhotoID == nil {
-                Text("\(model.selection.count) selected").foregroundStyle(.secondary).monospacedDigit()
+            if model.viewedPhotoID == nil, model.folderURL != nil {
+                HStack(spacing: 8) {
+                    // Thumbnail size while grouped by day; picking one returns to days.
+                    Picker("Size", selection: Binding<ZoomLevel?>(
+                        get: { model.zoomLevel.grouping == .day ? model.zoomLevel : nil },
+                        set: { if let level = $0 { model.setZoomLevel(level) } })) {
+                        Image(systemName: "square.grid.2x2").help("Large (⌘1)").tag(ZoomLevel?.some(.large))
+                        Image(systemName: "square.grid.3x2").help("Medium (⌘2)").tag(ZoomLevel?.some(.medium))
+                        Image(systemName: "square.grid.4x3.fill").help("Small (⌘3)").tag(ZoomLevel?.some(.small))
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("Thumbnail size")
+                    Picker("Group By", selection: Binding(
+                        get: { model.zoomLevel.grouping },
+                        set: { model.setZoomLevel(ZoomLevel.level(for: $0, daySize: model.lastDayZoomLevel)) })) {
+                        Text("Day").help("Group by day").tag(ZoomLevel.Grouping.day)
+                        Text("Week").help("Group by week (⌘4)").tag(ZoomLevel.Grouping.week)
+                        Text("Month").help("Group by month (⌘5)").tag(ZoomLevel.Grouping.month)
+                        Text("Year").help("Group by year (⌘6)").tag(ZoomLevel.Grouping.year)
+                    }
+                    .pickerStyle(.segmented)
+                    .accessibilityLabel("Group photos by")
+                }
+            }
+        }
+        // Sort order (FR-002): date newest first (default), date oldest first, or file name.
+        ToolbarItem(placement: .primaryAction) {
+            if model.viewedPhotoID == nil, model.folderURL != nil {
+                Menu {
+                    Picker("Sort By", selection: Binding(get: { model.sortOrder }, set: { model.setSortOrder($0) })) {
+                        ForEach(PhotoSortOrder.allCases, id: \.self) { Text($0.displayName).tag($0) }
+                    }
+                    .pickerStyle(.inline)
+                } label: {
+                    Label("Sort", systemImage: "arrow.up.arrow.down")
+                }
+                .help("Sort by: \(model.sortOrder.displayName)")
             }
         }
         ToolbarItem(placement: .primaryAction) {
@@ -143,10 +197,15 @@ struct BrowserView: View {
     private var browser: some View {
         let viewed = model.viewedPhotoID
         return ZStack(alignment: .top) {
-            PhotoGridView(input: gridInput(active: viewed == nil), model: model)
-                .opacity(viewed == nil ? 1 : 0)
-                .allowsHitTesting(viewed == nil)
-                .accessibilityHidden(viewed != nil)
+            VStack(spacing: 0) {
+                if !model.selection.isEmpty, viewed == nil {
+                    SelectionBar()
+                }
+                PhotoGridView(input: gridInput(active: viewed == nil), model: model)
+            }
+            .opacity(viewed == nil ? 1 : 0)
+            .allowsHitTesting(viewed == nil)
+            .accessibilityHidden(viewed != nil)
             if let viewed {
                 PhotoViewerView(photoID: viewed)
             }
@@ -169,7 +228,8 @@ struct BrowserView: View {
         PhotoGridView.Input(
             folder: model.folderURL,
             photos: model.photos,
-            thumbnailSize: model.thumbnailSize,
+            sections: model.sections,
+            zoomLevel: model.zoomLevel,
             assignments: model.assignments,
             styleNames: model.styleNames,
             selection: model.selection,

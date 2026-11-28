@@ -1,28 +1,33 @@
 import AppKit
 import PhotoshipCore
 
-/// One recycled grid tile: thumbnail, "Can't open" placeholder, style chip, selection ring.
+/// One recycled timeline tile: the uncropped thumbnail filling its frame (specs/003 FR-004),
+/// a hover check circle (FR-013), "Can't open" placeholder, style chip and selection ring.
 final class PhotoGridItem: NSCollectionViewItem {
     static let identifier = NSUserInterfaceItemIdentifier("PhotoGridItem")
 
-    private let thumbnailView = NSImageView()
+    private let imageLayer = CALayer()
     private let placeholder = NSTextField(labelWithString: "Can’t open")
     private let chip = ChipLabel()
+    private let circle = NSImageView()
     private var loadTask: Task<Void, Never>?
     private(set) var photoID: PhotoID?
     private var renderKey: String?
+    private var hovering = false { didSet { updateCircle() } }
+    private var selectionMode = false
 
     override func loadView() {
-        let root = NSView()
+        let root = ItemRootView()
         root.wantsLayer = true
-        root.layer?.cornerRadius = 6
-        root.layer?.masksToBounds = true
         root.layer?.backgroundColor = NSColor.quaternaryLabelColor.cgColor
+        root.layer?.masksToBounds = true
+        root.owner = self
 
-        thumbnailView.imageScaling = .scaleProportionallyUpOrDown
-        thumbnailView.imageAlignment = .alignCenter
-        thumbnailView.translatesAutoresizingMaskIntoConstraints = false
-        thumbnailView.wantsLayer = true
+        // Aspect-fill: the layout already sized the frame to the photo's shape, so nothing is
+        // cropped except panoramas beyond the clamp limits.
+        imageLayer.contentsGravity = .resizeAspectFill
+        imageLayer.masksToBounds = true
+        root.layer?.addSublayer(imageLayer)
 
         placeholder.font = .systemFont(ofSize: 11, weight: .medium)
         placeholder.textColor = .secondaryLabelColor
@@ -33,22 +38,46 @@ final class PhotoGridItem: NSCollectionViewItem {
         chip.translatesAutoresizingMaskIntoConstraints = false
         chip.isHidden = true
 
-        root.addSubview(thumbnailView)
+        circle.translatesAutoresizingMaskIntoConstraints = false
+        circle.imageScaling = .scaleProportionallyUpOrDown
+        circle.isHidden = true
+        circle.wantsLayer = true
+        circle.shadow = {
+            let shadow = NSShadow()
+            shadow.shadowBlurRadius = 2
+            shadow.shadowColor = NSColor.black.withAlphaComponent(0.5)
+            return shadow
+        }()
+
         root.addSubview(placeholder)
         root.addSubview(chip)
+        root.addSubview(circle)
         NSLayoutConstraint.activate([
-            thumbnailView.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 4),
-            thumbnailView.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -4),
-            thumbnailView.topAnchor.constraint(equalTo: root.topAnchor, constant: 4),
-            thumbnailView.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -4),
             placeholder.centerXAnchor.constraint(equalTo: root.centerXAnchor),
             placeholder.centerYAnchor.constraint(equalTo: root.centerYAnchor),
-            chip.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 8),
-            chip.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -8),
-            chip.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -8),
+            chip.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 6),
+            chip.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -6),
+            chip.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -6),
+            circle.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 6),
+            circle.topAnchor.constraint(equalTo: root.topAnchor, constant: 6),
+            circle.widthAnchor.constraint(equalToConstant: 20),
+            circle.heightAnchor.constraint(equalToConstant: 20),
         ])
         view = root
         updateSelectionAppearance()
+    }
+
+    override func viewDidLayout() {
+        super.viewDidLayout()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let inset: CGFloat = isSelected ? min(10, view.bounds.width * 0.06) : 0
+        imageLayer.frame = view.bounds.insetBy(dx: inset, dy: inset)
+        CATransaction.commit()
+        // Small Week/Month/Year tiles are too narrow for the words; show a sign with the words as a tooltip.
+        let narrow = view.bounds.width < 72
+        placeholder.stringValue = narrow ? "⚠︎" : "Can’t open"
+        placeholder.toolTip = narrow ? "Can’t open" : nil
     }
 
     override var isSelected: Bool {
@@ -61,20 +90,43 @@ final class PhotoGridItem: NSCollectionViewItem {
 
     private func updateSelectionAppearance() {
         let selected = isSelected || highlightState == .forSelection
-        view.layer?.borderWidth = selected ? 3 : 0
+        view.layer?.borderWidth = selected ? 2 : 0
         view.layer?.borderColor = NSColor.controlAccentColor.cgColor
-        view.layer?.backgroundColor = (selected ? NSColor.selectedContentBackgroundColor.withAlphaComponent(0.25) : NSColor.quaternaryLabelColor).cgColor
+        view.layer?.backgroundColor = (selected ? NSColor.controlAccentColor.withAlphaComponent(0.18) : NSColor.quaternaryLabelColor).cgColor
+        view.needsLayout = true
+        updateCircle()
     }
+
+    /// Circle: hidden normally, empty on hover, always visible in selection mode, filled when selected.
+    private func updateCircle() {
+        let selected = isSelected
+        circle.isHidden = !(hovering || selectionMode || selected) || photoID == nil
+        let symbol = selected ? "checkmark.circle.fill" : "circle"
+        circle.image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
+            .withSymbolConfiguration(.init(pointSize: 18, weight: .medium))
+        circle.contentTintColor = selected ? .controlAccentColor : .white
+        let name = photoID ?? "photo"
+        circle.setAccessibilityLabel(selected ? "Deselect \(name)" : "Select \(name)")
+    }
+
+    /// Whether a point (in the collection view's coordinates) hits the check circle (FR-013).
+    func circleHit(_ point: NSPoint, in collectionView: NSView) -> Bool {
+        let local = view.convert(point, from: collectionView)
+        return circle.frame.insetBy(dx: -6, dy: -6).contains(local) && view.bounds.contains(local)
+    }
+
+    fileprivate func setHovering(_ value: Bool) { hovering = value }
 
     override func prepareForReuse() {
         super.prepareForReuse()
         loadTask?.cancel()
         loadTask = nil
-        thumbnailView.image = nil
+        imageLayer.contents = nil
         placeholder.isHidden = true
         chip.isHidden = true
         photoID = nil
         renderKey = nil
+        hovering = false
     }
 
     struct Configuration {
@@ -84,6 +136,8 @@ final class PhotoGridItem: NSCollectionViewItem {
         var assignment: StyleAssignment?
         /// Display name of the assigned style, or nil when the style ID is unknown.
         var styleName: String?
+        var showChip: Bool
+        var selectionMode: Bool
         var thumbnails: ThumbnailService
         var onImageShown: @MainActor () -> Void
     }
@@ -91,12 +145,14 @@ final class PhotoGridItem: NSCollectionViewItem {
     func configure(_ config: Configuration) {
         let photo = config.photo
         photoID = photo.fileName
+        selectionMode = config.selectionMode
+        updateCircle()
         let key = "\(photo.fileName)|\(photo.fileSize)|\(photo.modifiedAt.timeIntervalSince1970)|\(config.pixelSize)|\(config.assignment?.styleID ?? "")|\(config.assignment?.strength ?? -1)"
         configureChip(config)
         configureAccessibility(config)
         if photo.loadState == .unreadable {
             loadTask?.cancel()
-            thumbnailView.image = nil
+            imageLayer.contents = nil
             placeholder.isHidden = false
             renderKey = key
             return
@@ -111,18 +167,28 @@ final class PhotoGridItem: NSCollectionViewItem {
             let image = await config.thumbnails.thumbnail(for: photo, in: config.folder, maxPixelSize: config.pixelSize, style: style)
             guard !Task.isCancelled, let self, self.photoID == photo.fileName else { return }
             if let image {
-                self.thumbnailView.image = NSImage(cgImage: image, size: NSSize(width: image.width, height: image.height))
+                CATransaction.begin()
+                CATransaction.setDisableActions(true)
+                self.imageLayer.contents = image
+                CATransaction.commit()
                 self.placeholder.isHidden = true
                 config.onImageShown()
             } else {
-                self.thumbnailView.image = nil
+                self.imageLayer.contents = nil
                 self.placeholder.isHidden = false
             }
         }
     }
 
+    /// Refreshes only the selection-mode circle state (no reload).
+    func setSelectionMode(_ mode: Bool) {
+        guard mode != selectionMode else { return }
+        selectionMode = mode
+        updateCircle()
+    }
+
     private func configureChip(_ config: Configuration) {
-        guard let assignment = config.assignment else {
+        guard config.showChip, let assignment = config.assignment else {
             chip.isHidden = true
             return
         }
@@ -147,6 +213,23 @@ final class PhotoGridItem: NSCollectionViewItem {
     }
 }
 
+/// The item's root view: tracks hover to show the check circle.
+private final class ItemRootView: NSView {
+    weak var owner: PhotoGridItem?
+    private var tracking: NSTrackingArea?
+
+    override func updateTrackingAreas() {
+        super.updateTrackingAreas()
+        if let tracking { removeTrackingArea(tracking) }
+        let area = NSTrackingArea(rect: bounds, options: [.mouseEnteredAndExited, .activeInKeyWindow, .inVisibleRect], owner: self)
+        addTrackingArea(area)
+        tracking = area
+    }
+
+    override func mouseEntered(with event: NSEvent) { owner?.setHovering(true) }
+    override func mouseExited(with event: NSEvent) { owner?.setHovering(false) }
+}
+
 /// A small rounded label for the style name.
 final class ChipLabel: NSTextField {
     var isWarning = false { didSet { updateColors() } }
@@ -169,11 +252,6 @@ final class ChipLabel: NSTextField {
     override var intrinsicContentSize: NSSize {
         let size = super.intrinsicContentSize
         return NSSize(width: size.width + 10, height: size.height + 4)
-    }
-
-    override func draw(_ dirtyRect: NSRect) {
-        // Inset text so the padding from intrinsicContentSize is balanced.
-        super.draw(dirtyRect.insetBy(dx: 0, dy: 0))
     }
 
     private func updateColors() {

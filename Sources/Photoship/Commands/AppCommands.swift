@@ -40,10 +40,21 @@ struct AppCommands: Commands {
             }
             .disabled(model.folderURL == nil)
 
-            Menu("Thumbnail Size") {
-                Button("Small") { model.setThumbnailSize(.small) }.keyboardShortcut("1")
-                Button("Medium") { model.setThumbnailSize(.medium) }.keyboardShortcut("2")
-                Button("Large") { model.setThumbnailSize(.large) }.keyboardShortcut("3")
+            // Timeline zoom (specs/003 contracts/ui-commands-delta.md#view-menu).
+            Button("Zoom In") { model.zoomIn() }
+                .keyboardShortcut("=")
+                .disabled(model.folderURL == nil || model.zoomLevel.zoomedIn == nil || model.viewedPhotoID != nil)
+            Button("Zoom Out") { model.zoomOut() }
+                .keyboardShortcut("-")
+                .disabled(model.folderURL == nil || model.zoomLevel.zoomedOut == nil || model.viewedPhotoID != nil)
+            Menu("Zoom") {
+                Button("Large") { model.setZoomLevel(.large) }.keyboardShortcut("1")
+                Button("Medium") { model.setZoomLevel(.medium) }.keyboardShortcut("2")
+                Button("Small") { model.setZoomLevel(.small) }.keyboardShortcut("3")
+                Divider()
+                Button("Week") { model.setZoomLevel(.week) }.keyboardShortcut("4")
+                Button("Month") { model.setZoomLevel(.month) }.keyboardShortcut("5")
+                Button("Year") { model.setZoomLevel(.year) }.keyboardShortcut("6")
             }
             .disabled(model.folderURL == nil)
 
@@ -87,6 +98,12 @@ struct AppCommands: Commands {
                     }
                 }
             }
+            Divider()
+            Button("Try All Styles…") {
+                if let id = model.viewedPhotoID ?? model.selection.sorted().first { model.openStyleGrid(id) }
+            }
+            .keyboardShortcut("t", modifiers: [.command, .shift])
+            .disabled(model.viewedPhotoID == nil && model.selection.count != 1)
             Divider()
             Button("Stronger") { model.nudgeStrength(by: 10) }
                 .keyboardShortcut("]")

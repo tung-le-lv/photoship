@@ -12,9 +12,9 @@ do {
     exit(error.message == nil ? 0 : 2)
 }
 
-let folder = options.folder ?? BenchFolder.defaultURL
+let folder = options.folder ?? BenchFolder.url(count: options.count)
 if options.generate && options.folder == nil {
-    do { try BenchFolder.generate(at: folder) } catch {
+    do { try BenchFolder.generate(at: folder, count: options.count) } catch {
         FileHandle.standardError.write(Data("error: generating benchmark folder failed: \(error)\n".utf8))
         exit(2)
     }

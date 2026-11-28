@@ -35,6 +35,11 @@ final class TitleBarDoubleClick {
         guard let frameView = window.contentView?.superview else { return true }
         var view = frameView.hitTest(frameView.convert(point, from: nil))
         while let current = view {
+            // Plain labels (the window title) count as empty title bar; real controls don't.
+            if let field = current as? NSTextField, !field.isEditable, !field.isSelectable {
+                view = current.superview
+                continue
+            }
             if current is NSControl || current is NSTextView { return false }
             let name = NSStringFromClass(type(of: current))
             if name.contains("Button") || name.contains("Segmented") || name.contains("SearchField") { return false }

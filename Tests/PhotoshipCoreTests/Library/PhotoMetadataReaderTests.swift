@@ -58,4 +58,22 @@ import Testing
         #expect(photos.count == files.count)
         #expect(photos.filter { $0.loadState == .ready }.count == 4)
     }
+
+    // MARK: Feature 003: capture offsets (data-model.md Photo.captureUTCOffset)
+
+    @Test func readsCaptureOffsetAndLocalDay() throws {
+        let meta = try #require(PhotoMetadataReader.read(Fixtures.url("metadata/offset-tokyo.jpg")))
+        #expect(meta.captureUTCOffset == 32_400)
+        let file = ScannedFile(name: "offset-tokyo.jpg", fileID: 1, fileSize: 1, modifiedAt: Date(), format: .jpeg)
+        let photo = PhotoMetadataReader.makePhoto(file, in: Fixtures.url("metadata"))
+        #expect(photo.captureUTCOffset == 32_400)
+        // 23:30 in Tokyo on 1 June, whatever this Mac's time zone is.
+        let day = photo.localDay(default: TimeZone(identifier: "America/Los_Angeles")!)
+        #expect(day.year == 2024 && day.month == 6 && day.day == 1)
+    }
+
+    @Test func filesWithoutOffsetHaveNone() throws {
+        #expect(try #require(PhotoMetadataReader.read(Fixtures.url("metadata/exif-full.jpg"))).captureUTCOffset == nil)
+        #expect(try #require(PhotoMetadataReader.read(Fixtures.url("metadata/no-date.png"))).captureUTCOffset == nil)
+    }
 }

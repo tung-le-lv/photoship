@@ -5,6 +5,10 @@ checks in [quickstart.md](../quickstart.md) are run against this table.
 
 ## Menu commands
 
+> **View ▸ Thumbnail Size superseded by feature 003**: replaced by Zoom In (⌘=), Zoom Out (⌘−)
+> and View ▸ Zoom ▸ Large, Medium, Small, Month (⌘1 to ⌘4). Grid clicks and selection are extended
+> by check circles. See [003 ui-commands-delta.md](../../003-timeline-gallery/contracts/ui-commands-delta.md).
+>
 > **Style menu superseded by feature 002**: the Style rows below were replaced by genre submenus
 > and a Favorites submenu (⌃1…⌃9 on the first nine favorites). See
 > [002 ui-commands-delta.md](../../002-genre-style-library/contracts/ui-commands-delta.md).
