@@ -4,7 +4,7 @@
   "name": "Desert Warm",
   "description": "Sun-baked earth tones and warm sand.",
   "genre": "warm",
-  "sortIndex": 6,
+  "sortIndex": 5,
   "kind": "color",
   "adjustments": {
     "temperature": 25,

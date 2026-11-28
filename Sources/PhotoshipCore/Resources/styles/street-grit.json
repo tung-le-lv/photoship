@@ -4,7 +4,7 @@
   "name": "Street Grit",
   "description": "Gritty, high-contrast and desaturated with grain.",
   "genre": "moody",
-  "sortIndex": 4,
+  "sortIndex": 3,
   "kind": "color",
   "adjustments": {
     "contrast": 35,

@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 2,
+  "id": "italian-summer",
+  "name": "Italian Summer",
+  "description": "Sun-kissed skin, warm golden light and rich color.",
+  "genre": "portrait",
+  "sortIndex": 8,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 25,
+    "exposure": 0.1,
+    "contrast": 15,
+    "vibrance": 25,
+    "splitTone": { "highlightHue": 40, "highlightAmount": 0.3 }
+  }
+}

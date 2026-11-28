@@ -4,7 +4,7 @@
   "name": "Misty Morning",
   "description": "Soft atmospheric haze with gentle cool light.",
   "genre": "soft-dreamy",
-  "sortIndex": 2,
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "temperature": -10,

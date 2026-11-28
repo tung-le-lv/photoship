@@ -186,7 +186,7 @@ struct PhotoInfoPanel: View {
 
     // MARK: Rows
 
-    /// "Sep 28" (year added when not this year), then "Mon, 8:35 AM  GMT+07:00" in the time zone
+    /// "28 Sep 2026", then "Mon, 8:35 AM  GMT+07:00" in the time zone
     /// the photo was taken in.
     @ViewBuilder private var dateRow: some View {
         if let (day, time) = captureText {
@@ -199,9 +199,8 @@ struct PhotoInfoPanel: View {
     private var captureText: (day: String, time: String)? {
         guard let date = photo.captureDate else { return nil }
         let zone = photo.captureUTCOffset.flatMap { TimeZone(secondsFromGMT: $0) } ?? .current
-        let sameYear = Calendar.current.component(.year, from: date) == Calendar.current.component(.year, from: Date())
-        let dayStyle = Date.FormatStyle(timeZone: zone).month(.abbreviated).day()
-        let day = date.formatted(sameYear ? dayStyle : dayStyle.year())
+        // Always with the year, e.g. "28 Nov 2026".
+        let day = date.formatted(Date.FormatStyle(timeZone: zone).month(.abbreviated).day().year())
         var time = date.formatted(Date.FormatStyle(timeZone: zone).weekday(.abbreviated).hour().minute())
         if let offset = photo.captureUTCOffset { time += "   " + PhotoDetails.utcOffsetText(offset) }
         return (day, time)

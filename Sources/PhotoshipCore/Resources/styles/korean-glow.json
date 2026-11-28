@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "id": "korean-glow",
+  "name": "Korean Glow",
+  "description": "Bright, dewy skin and soft pink-cool tones, K-beauty style.",
+  "genre": "portrait",
+  "sortIndex": 3,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -6,
+    "tint": 6,
+    "exposure": 0.3,
+    "contrast": -15,
+    "blackLift": 0.03,
+    "highlightRolloff": 0.5,
+    "saturation": -10,
+    "splitTone": { "highlightHue": 340, "highlightAmount": 0.18 }
+  },
+  "effects": {
+    "glow": { "amount": 0.22, "threshold": 0.75 }
+  }
+}

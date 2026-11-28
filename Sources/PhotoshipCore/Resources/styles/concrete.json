@@ -4,7 +4,7 @@
   "name": "Concrete",
   "description": "Muted grays with only a hint of color.",
   "genre": "moody",
-  "sortIndex": 5,
+  "sortIndex": 4,
   "kind": "color",
   "adjustments": { "temperature": -4, "contrast": 10, "blackLift": 0.06, "saturation": -60 }
 }

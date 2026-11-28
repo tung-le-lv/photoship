@@ -4,7 +4,7 @@
   "name": "Low-Key",
   "description": "Dark and dramatic, light only where it matters.",
   "genre": "moody",
-  "sortIndex": 1,
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "exposure": -0.6,

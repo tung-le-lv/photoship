@@ -28,16 +28,17 @@ import Testing
         }
     }
 
-    /// Every style id by aesthetic family (genres.json): feature 002's 56 styles plus the 29 added
-    /// after it, regrouped by look rather than by photo subject.
+    /// Every style id by family (genres.json): feature 002's 56 styles plus the 39 added after it,
+    /// grouped by look, with portrait looks in their own family.
     static let expectedByGenre: [String: [String]] = [
         "natural": ["natural", "midday-crisp", "alpine-clear", "fresh-food", "clean-product", "clean-minimal"],
         "vibrant": ["vivid", "lush-green", "tropical", "deep-ocean", "celebration"],
         "bright-airy": ["bright-and-airy", "high-key", "airy-film", "soft-beige", "ivory-elegance", "overcast-soft"],
-        "soft-dreamy": ["soft-portrait", "romantic-pastel", "misty-morning", "spring-bloom", "cottagecore"],
-        "warm": ["golden-hour", "sunset-glow", "warm-portrait", "cafe-warm", "autumn-gold", "harvest", "desert-warm", "old-money"],
+        "soft-dreamy": ["romantic-pastel", "misty-morning", "spring-bloom", "cottagecore"],
+        "portrait": ["soft-portrait", "warm-portrait", "moody-portrait", "korean-glow", "japanese-soft", "porcelain-glam", "hong-kong-film", "parisian-chic", "italian-summer", "nordic-light", "bollywood-glow", "editorial", "peach-blush"],
+        "warm": ["golden-hour", "sunset-glow", "cafe-warm", "autumn-gold", "harvest", "desert-warm", "old-money"],
         "cool": ["blue-hour", "winter-frost", "urban-teal", "rainy-city"],
-        "moody": ["moody-portrait", "low-key", "rustic-table", "dark-academia", "street-grit", "concrete"],
+        "moody": ["low-key", "rustic-table", "dark-academia", "street-grit", "concrete"],
         "matte": ["cool-matte", "warm-matte", "pastel-matte", "faded-print", "sun-bleached"],
         "color-film": ["nostalgic", "warm-negative", "cool-negative", "slide-film", "seventies-warm", "cross-process", "expired-film"],
         "retro-camera": ["instant-print", "disposable", "lomo", "y2k-digicam", "indie-flash"],
@@ -49,8 +50,8 @@ import Testing
 
     @Test func libraryCoversEveryGenre() {
         let catalog = StyleCatalog.bundled
-        #expect(catalog.styles.count >= 85)
-        #expect(catalog.genres.count >= 14)
+        #expect(catalog.styles.count >= 95)
+        #expect(catalog.genres.count >= 15)
         for genre in catalog.genres {
             #expect(catalog.styles(in: genre.id).count >= 2, "\(genre.id) has fewer than 2 styles")
         }

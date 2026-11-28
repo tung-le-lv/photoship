@@ -1,7 +1,8 @@
 ## Photoship
 
-85 built-in photographic styles, grouped by look into 14 families: Clean & Natural, Vibrant &
-Bold, Bright & Airy, Soft & Dreamy, Warm & Golden, Cool & Icy, Dark & Moody, Matte & Faded,
+95 built-in photographic styles in 15 families: Clean & Natural, Vibrant & Bold, Bright & Airy,
+Soft & Dreamy, Portrait (Korean Glow, Japanese Soft, Hong Kong Film, Parisian Chic, Bollywood Glow
+and more), Warm & Golden, Cool & Icy, Dark & Moody, Matte & Faded,
 Color Film, Retro Cameras, Cinematic, Night & Neon, Black & White, and Toned & Alt Process
 (sepia, cyanotype, selenium, platinum, tintype, lith, duotone and infrared). In the style panel
 (⌥⌘S) you can search styles, collapse families, and star favorites. The first nine favorites get ⌃1–⌃9. Styles are JSON

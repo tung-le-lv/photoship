@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "bollywood-glow",
+  "name": "Bollywood Glow",
+  "description": "Rich warm color, golden skin and a glamorous glow.",
+  "genre": "portrait",
+  "sortIndex": 10,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 18,
+    "tint": 4,
+    "contrast": 18,
+    "saturation": 25,
+    "splitTone": { "shadowHue": 20, "shadowAmount": 0.2, "highlightHue": 45, "highlightAmount": 0.3 }
+  },
+  "effects": {
+    "glow": { "amount": 0.3, "threshold": 0.7 }
+  }
+}

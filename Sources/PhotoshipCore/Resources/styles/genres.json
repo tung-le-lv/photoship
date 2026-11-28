@@ -5,15 +5,16 @@
     { "id": "vibrant", "name": "Vibrant & Bold", "order": 1 },
     { "id": "bright-airy", "name": "Bright & Airy", "order": 2 },
     { "id": "soft-dreamy", "name": "Soft & Dreamy", "order": 3 },
-    { "id": "warm", "name": "Warm & Golden", "order": 4 },
-    { "id": "cool", "name": "Cool & Icy", "order": 5 },
-    { "id": "moody", "name": "Dark & Moody", "order": 6 },
-    { "id": "matte", "name": "Matte & Faded", "order": 7 },
-    { "id": "color-film", "name": "Color Film", "order": 8 },
-    { "id": "retro-camera", "name": "Retro Cameras", "order": 9 },
-    { "id": "cinematic", "name": "Cinematic", "order": 10 },
-    { "id": "night-neon", "name": "Night & Neon", "order": 11 },
-    { "id": "black-white", "name": "Black & White", "order": 12 },
-    { "id": "toned", "name": "Toned & Alt Process", "order": 13 }
+    { "id": "portrait", "name": "Portrait", "order": 4 },
+    { "id": "warm", "name": "Warm & Golden", "order": 5 },
+    { "id": "cool", "name": "Cool & Icy", "order": 6 },
+    { "id": "moody", "name": "Dark & Moody", "order": 7 },
+    { "id": "matte", "name": "Matte & Faded", "order": 8 },
+    { "id": "color-film", "name": "Color Film", "order": 9 },
+    { "id": "retro-camera", "name": "Retro Cameras", "order": 10 },
+    { "id": "cinematic", "name": "Cinematic", "order": 11 },
+    { "id": "night-neon", "name": "Night & Neon", "order": 12 },
+    { "id": "black-white", "name": "Black & White", "order": 13 },
+    { "id": "toned", "name": "Toned & Alt Process", "order": 14 }
   ]
 }

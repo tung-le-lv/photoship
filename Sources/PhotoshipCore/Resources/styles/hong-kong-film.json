@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "id": "hong-kong-film",
+  "name": "Hong Kong Film",
+  "description": "90s Hong Kong cinema: warm skin, green shadows, rich reds.",
+  "genre": "portrait",
+  "sortIndex": 6,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 12,
+    "contrast": 20,
+    "saturation": 15,
+    "splitTone": { "shadowHue": 150, "shadowAmount": 0.35, "highlightHue": 30, "highlightAmount": 0.25 }
+  },
+  "effects": {
+    "grain": { "amount": 0.2, "size": 0.5, "seed": 62 },
+    "vignette": { "amount": 0.2 }
+  }
+}

@@ -4,7 +4,7 @@
   "name": "Café Warm",
   "description": "Cozy, warm café light with a soft glow.",
   "genre": "warm",
-  "sortIndex": 3,
+  "sortIndex": 2,
   "kind": "color",
   "adjustments": {
     "temperature": 22,

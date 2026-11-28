@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "porcelain-glam",
+  "name": "Porcelain Glam",
+  "description": "Luminous porcelain skin, cool clean whites and vivid lips.",
+  "genre": "portrait",
+  "sortIndex": 5,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -12,
+    "tint": 4,
+    "exposure": 0.25,
+    "contrast": 12,
+    "highlightRolloff": 0.6,
+    "vibrance": 20
+  },
+  "effects": {
+    "glow": { "amount": 0.15, "threshold": 0.8 }
+  }
+}

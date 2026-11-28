@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 2,
+  "id": "japanese-soft",
+  "name": "Japanese Soft",
+  "description": "Pale, faded film portrait with gentle green shadows.",
+  "genre": "portrait",
+  "sortIndex": 4,
+  "kind": "color",
+  "adjustments": {
+    "tint": -8,
+    "exposure": 0.15,
+    "contrast": -22,
+    "blackLift": 0.1,
+    "saturation": -30,
+    "splitTone": { "shadowHue": 150, "shadowAmount": 0.3, "highlightHue": 45, "highlightAmount": 0.15 }
+  },
+  "effects": {
+    "grain": { "amount": 0.12, "size": 0.4, "seed": 61 }
+  }
+}

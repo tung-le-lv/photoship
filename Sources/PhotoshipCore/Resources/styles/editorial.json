@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 2,
+  "id": "editorial",
+  "name": "Editorial",
+  "description": "Crisp, cool magazine look with strong contrast.",
+  "genre": "portrait",
+  "sortIndex": 11,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -8,
+    "contrast": 40,
+    "saturation": -15,
+    "toneCurve": [[0, 0], [0.25, 0.18], [0.5, 0.5], [0.75, 0.84], [1, 1]]
+  }
+}

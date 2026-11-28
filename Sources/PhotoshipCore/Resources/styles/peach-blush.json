@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "peach-blush",
+  "name": "Peach Blush",
+  "description": "Soft peach-pink skin tones with gentle, rosy warmth.",
+  "genre": "portrait",
+  "sortIndex": 12,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 10,
+    "tint": 8,
+    "exposure": 0.1,
+    "contrast": -12,
+    "saturation": -5,
+    "splitTone": { "shadowHue": 15, "shadowAmount": 0.2, "highlightHue": 20, "highlightAmount": 0.25 }
+  }
+}

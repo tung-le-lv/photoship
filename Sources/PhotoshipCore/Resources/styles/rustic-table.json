@@ -4,7 +4,7 @@
   "name": "Rustic Table",
   "description": "Warm wood tones and dark, rustic mood.",
   "genre": "moody",
-  "sortIndex": 2,
+  "sortIndex": 1,
   "kind": "color",
   "adjustments": {
     "temperature": 20,

@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "id": "parisian-chic",
+  "name": "Parisian Chic",
+  "description": "Muted, warm and effortless, with soft contrast and fine grain.",
+  "genre": "portrait",
+  "sortIndex": 7,
+  "kind": "color",
+  "adjustments": {
+    "temperature": 5,
+    "exposure": -0.1,
+    "contrast": -5,
+    "highlightRolloff": 0.4,
+    "saturation": -35,
+    "splitTone": { "shadowHue": 215, "shadowAmount": 0.25, "highlightHue": 35, "highlightAmount": 0.15 }
+  },
+  "effects": {
+    "grain": { "amount": 0.15, "size": 0.35, "seed": 63 },
+    "vignette": { "amount": 0.2 }
+  }
+}

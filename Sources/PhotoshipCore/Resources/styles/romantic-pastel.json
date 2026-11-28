@@ -4,7 +4,7 @@
   "name": "Romantic Pastel",
   "description": "Soft pastels and a dreamy glow.",
   "genre": "soft-dreamy",
-  "sortIndex": 1,
+  "sortIndex": 0,
   "kind": "color",
   "adjustments": {
     "tint": 8,

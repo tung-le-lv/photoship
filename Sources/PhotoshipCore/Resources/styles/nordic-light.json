@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "id": "nordic-light",
+  "name": "Nordic Light",
+  "description": "Cool, pale and airy Scandinavian daylight.",
+  "genre": "portrait",
+  "sortIndex": 9,
+  "kind": "color",
+  "adjustments": {
+    "temperature": -20,
+    "exposure": 0.25,
+    "contrast": -10,
+    "saturation": -35,
+    "highlightRolloff": 0.3,
+    "splitTone": { "shadowHue": 210, "shadowAmount": 0.2 }
+  }
+}
