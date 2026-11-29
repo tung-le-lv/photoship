@@ -41,6 +41,18 @@ enum DebugLaunch {
                 if model.photos.indices.contains(index) { model.openViewer(model.photos[index].fileName) }
             }
             if defaults.bool(forKey: "PhotoshipShowPanel") { model.showStylePanel = true }
+            // -PhotoshipTrashViewed <n>: delete the photo on screen n times in a row, as pressing
+            // Delete + Return in the viewer would (checks the next-photo flow on a real volume).
+            let trashCount = defaults.integer(forKey: "PhotoshipTrashViewed")
+            if trashCount > 0 {
+                for _ in 0..<trashCount {
+                    try? await Task.sleep(for: .milliseconds(700))
+                    if let viewed = model.viewedPhotoID { print("DebugLaunch: trashing \(viewed)") }
+                    model.moveToTrash(confirm: false)
+                }
+                try? await Task.sleep(for: .milliseconds(700))
+                print("DebugLaunch: now viewing \(model.viewedPhotoID ?? "grid")")
+            }
             // -PhotoshipShowInfo YES opens the viewer's Info panel.
             if defaults.bool(forKey: "PhotoshipShowInfo") { model.showInfoPanel = true }
             if defaults.object(forKey: "PhotoshipStyleGrid") != nil {

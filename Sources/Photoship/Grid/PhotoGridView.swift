@@ -65,6 +65,7 @@ struct PhotoGridView: NSViewRepresentable {
             collection.onZoomStep = { [weak self] step, point in self?.zoom(step: step, around: point) }
             collection.onArrow = { [weak self] direction, extend in self?.moveFocus(direction, extend: extend) }
             collection.contextMenu = { [weak self] id in self?.contextMenu(for: id) }
+            collection.onDelete = { [weak self] in self?.model.moveToTrash() }
 
             dataSource = NSCollectionViewDiffableDataSource<String, PhotoID>(collectionView: collection) { [weak self] collection, indexPath, id in
                 let item = collection.makeItem(withIdentifier: PhotoGridItem.identifier, for: indexPath)
@@ -326,6 +327,10 @@ struct PhotoGridView: NSViewRepresentable {
             let export = ClosureMenuItem(targets.count > 1 ? "Export \(targets.count) Photos…" : "Export…") { [weak self] in self?.model.beginExport() }
             export.isEnabled = model.canExport
             menu.addItem(export)
+            menu.addItem(.separator())
+            menu.addItem(ClosureMenuItem(targets.count > 1 ? "Move \(targets.count) Photos to Trash…" : "Move to Trash…") { [weak self] in
+                self?.model.moveToTrash(targets)
+            })
             return menu
         }
 
@@ -477,6 +482,7 @@ final class GridCollectionView: NSCollectionView {
     /// +1 zoom in / −1 zoom out, with the pointer location in content coordinates.
     var onZoomStep: ((Int, NSPoint?) -> Void)?
     var onArrow: ((Direction, Bool) -> Void)?
+    var onDelete: (() -> Void)?
     /// Right-click (or Control-click) on a photo.
     var contextMenu: ((PhotoID) -> NSMenu?)?
 
@@ -503,6 +509,8 @@ final class GridCollectionView: NSCollectionView {
                 onOpen?(id)
                 return
             }
+        case 51, 117: // Delete, Forward Delete: move the selection to the Trash
+            if !selectionIndexPaths.isEmpty { onDelete?(); return }
         case 53: // Esc
             deselectAll(nil)
             onClearSelection?()

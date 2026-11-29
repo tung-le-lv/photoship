@@ -27,6 +27,39 @@ Removing a photo's style (back to the original) is one undoable action, offered 
   first. The same menu has Open, Try All Styles… and Export…;
 - **Clear Style** under the style in the viewer's Info panel.
 
+## Move to Trash
+
+Moves photos to the macOS Trash (Constitution II, amended in 1.1.0 for this). Never a permanent
+delete. Offered as:
+- the **Delete key** (⌫ or ⌦): on the grid selection, or on the photo open in the viewer;
+- **File ▸ Move to Trash…** (no shortcut, so it can't fire while typing in a search field; ⌘⌫ stays
+  Clear Style);
+- **right-click ▸ Move to Trash…** (right-clicking an unselected photo selects it first);
+- the **trash button** in the selection bar.
+
+A dialog always confirms first ("Move “IMG_0042.jpg” to the Trash?" / "Move 3 photos to the
+Trash?"); **Return** or a second **Delete** press confirms (Move to Trash is the default button;
+a held key's repeats don't count), Esc cancels. The viewer also has a round **trash button** under
+ⓘ, and it owns the Delete key, so Delete works even after clicking the photo (except while the
+style panel is open, whose search field needs ⌫). A RAW+JPEG shot
+goes with its RAW file ("Move “DSCF0001.JPG” and its RAW file to the Trash?"). In the grid, the
+next photo becomes the selection, so Delete, Return, Delete, Return… walks down the timeline. In
+the viewer the neighbouring photos are decoded ahead, so the next one shows instantly. A
+read-only volume (an SD card with its lock switch down) gets its own message. The photos leave the grid at once. In the viewer, the next photo is shown (or the
+previous one, or the grid when none is left). **Undo (⌘Z)** puts them back where they were, with
+their styles; a photo whose name is now taken stays in the Trash and the user is told. Finder's
+Put Back works too. Files that can't be moved (locked, no permission) are left alone and
+reported.
+
+## Camera RAW
+
+RAW files (Fujifilm RAF, DNG, CR2/CR3, NEF, ARW, …) are supported. A RAW and a JPEG/HEIC/TIFF/PNG
+with the same base name (case-insensitive) are **one photo**: the JPEG is shown and edited, and
+the RAW is its companion, marked **RAW+J** on the tile, listed in the Info panel, and moved to
+the Trash and back with it. A RAW with no partner is a photo of its own (**RAW** badge), shown from
+the preview the camera embeds in it (full RAW decoding only for 1:1 zoom and export, which
+writes TIFF).
+
 ## Photo viewer
 
 - The photo shows on its own; the file-details bar along the bottom was removed.

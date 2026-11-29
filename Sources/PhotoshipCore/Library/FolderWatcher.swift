@@ -30,7 +30,8 @@ public struct FolderDiff: Sendable, Equatable {
         var renamedFrom = Set<String>()
         for file in new {
             if let previous = oldByName[file.name] {
-                if previous.fileSize != file.fileSize || abs(previous.modifiedAt.timeIntervalSince(file.modifiedAt)) >= 0.001 {
+                if previous.fileSize != file.fileSize || abs(previous.modifiedAt.timeIntervalSince(file.modifiedAt)) >= 0.001
+                    || previous.companions != file.companions {
                     diff.modified.append(file)
                 }
             } else if file.fileID != 0, let from = removedByID[file.fileID], !renamedFrom.contains(from) {

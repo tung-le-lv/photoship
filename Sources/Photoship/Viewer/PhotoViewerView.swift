@@ -32,7 +32,7 @@ struct PhotoViewerView: View {
                         .padding()
                 }
                 navigationArrows
-                // ✕ on top, ⓘ under it; ⓘ hides while the Info panel is open (the panel has its own ✕).
+                // ✕ on top, then ⓘ (hidden while the Info panel is open; it has its own ✕), then 🗑.
                 VStack(spacing: 8) {
                     CloseButton(help: "Back to grid (Esc)") { model.closeViewer() }
                     if !model.showInfoPanel {
@@ -40,6 +40,14 @@ struct PhotoViewerView: View {
                             withAnimation(.easeOut(duration: 0.2)) { model.showInfoPanel = true }
                         }
                     }
+                    // Acts on the photo on screen *when pressed* (model state), never a captured ID:
+                    // a stale ID here once tried to trash the photo already trashed.
+                    RoundIconButton(systemImage: "trash", help: "Move to Trash (⌫)", accessibilityLabel: "Move to Trash") {
+                        model.moveToTrash()
+                    }
+                    // The Delete key, wherever focus is in the window (e.g. after clicking the photo).
+                    // Not while the style panel is open: its search field needs ⌫ for typing.
+                    .modifier(DeleteKeyShortcut(enabled: !model.showStylePanel))
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topTrailing)
                 .padding(12)
@@ -59,6 +67,8 @@ struct PhotoViewerView: View {
         .onKeyPress(.leftArrow) { model.showAdjacent(-1); return .handled }
         .onKeyPress(.rightArrow) { model.showAdjacent(1); return .handled }
         .onKeyPress(.escape) { model.closeViewer(); return .handled }
+        .onKeyPress(.delete) { model.moveToTrash(); return .handled }
+        .onKeyPress(.deleteForward) { model.moveToTrash(); return .handled }
         // Hold \ to show the original (FR-013).
         .onKeyPress(characters: ["\\"], phases: [.down, .repeat, .up]) { press in
             model.isComparing = press.phase != .up
@@ -78,6 +88,12 @@ struct PhotoViewerView: View {
         .task(id: photoKey(photo)) {
             guard let photo, let folder = model.folderURL else { return }
             await controller.load(photo, folder: folder)
+            // Next two and previous one, so stepping (and trashing) never waits on the disk.
+            if let index = model.position(of: photoID) {
+                let order = model.timelineOrder
+                let neighbours = [index + 1, index - 1, index + 2].filter(order.indices.contains).compactMap { model.photo(order[$0]) }
+                controller.prefetch(neighbours, current: photo, folder: folder)
+            }
             if model.zoomMode == .actual { controller.loadFullResolution(photo, folder: folder) }
         }
         .onChange(of: model.zoomMode) { _, mode in
@@ -148,7 +164,7 @@ struct PhotoInfoPanel: View {
                     if let details, let camera = details.cameraName {
                         row("camera.aperture", camera, lines: [details.exposureSummary, details.lensModel])
                     }
-                    row("photo", photo.fileName, lines: [fileLine])
+                    row("photo", photo.fileName, lines: [fileLine, rawLine])
                     styleRow
                     if let details, let coordinates = details.coordinateText, let lat = details.latitude, let lon = details.longitude {
                         row("mappin.and.ellipse", coordinates, lines: []) {
@@ -215,6 +231,15 @@ struct PhotoInfoPanel: View {
         return parts.joined(separator: "   ")
     }
 
+    /// "+ DSCF0001.RAF (RAW, 33.4 MB)" for a RAW+JPEG pair.
+    private var rawLine: String? {
+        guard !photo.companions.isEmpty, let folder else { return nil }
+        return photo.companions.map { name in
+            let size = (try? folder.appendingPathComponent(name).resourceValues(forKeys: [.fileSizeKey]))?.fileSize
+            return "+ \(name)" + (size.map { " (RAW, \(ByteCountFormatter.string(fromByteCount: Int64($0), countStyle: .file)))" } ?? " (RAW)")
+        }.joined(separator: "\n")
+    }
+
     @ViewBuilder private var styleRow: some View {
         if let assignment = model.assignments[photo.fileName] {
             let name = model.catalog.style(assignment.styleID)?.name ?? assignment.styleID
@@ -250,5 +275,14 @@ struct PhotoInfoPanel: View {
             Spacer(minLength: 0)
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Gives a button the plain Delete key (⌫) as its shortcut when enabled.
+private struct DeleteKeyShortcut: ViewModifier {
+    let enabled: Bool
+
+    func body(content: Content) -> some View {
+        if enabled { content.keyboardShortcut(.delete, modifiers: []) } else { content }
     }
 }

@@ -2,7 +2,8 @@ import PhotoshipCore
 import SwiftUI
 
 /// Shown across the top of the timeline while anything is selected (specs/003 FR-016):
-/// Clear (✕), "N selected", Clear Style (when any selected photo has one), Styles and Export.
+/// Clear (✕), "N selected", Clear Style (when any selected photo has one), Styles, Export and
+/// Move to Trash.
 struct SelectionBar: View {
     @Environment(AppModel.self) private var model
 
@@ -26,6 +27,9 @@ struct SelectionBar: View {
             Button { model.showStylePanel = true } label: { Label("Styles", systemImage: "camera.filters") }
             Button { model.beginExport() } label: { Label("Export…", systemImage: "square.and.arrow.up") }
                 .disabled(!model.canExport)
+            Button { model.moveToTrash() } label: { Image(systemName: "trash") }
+                .help(model.selection.count == 1 ? "Move to Trash (⌫)" : "Move \(model.selection.count) photos to Trash (⌫)")
+                .accessibilityLabel("Move to Trash")
         }
         .padding(.horizontal, 14)
         .padding(.vertical, 8)

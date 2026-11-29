@@ -15,6 +15,12 @@ final class ViewerController {
     private(set) var styled: CGImage?
 
     @ObservationIgnored private var fullTask: Task<Void, Never>?
+    /// Screen-sized previews of the photos around the current one, decoded ahead so ← → (and the
+    /// next photo after Move to Trash) show instantly, even from a slow SD card.
+    @ObservationIgnored private var cache: [String: CGImage] = [:]
+    @ObservationIgnored private var prefetching: [String: Task<Void, Never>] = [:]
+
+    private static func key(_ photo: Photo) -> String { "\(photo.fileName)|\(photo.modifiedAt.timeIntervalSince1970)" }
 
     /// Longest edge for the screen-sized preview: the main screen in pixels.
     static var previewPixelSize: Int {
@@ -31,16 +37,51 @@ final class ViewerController {
         styled = nil
         isLoadingFull = false
         failed = false
+        if let cached = cache[Self.key(photo)] {
+            preview = cached
+            return
+        }
+        if let pending = prefetching[Self.key(photo)] {
+            await pending.value
+            if photoID == photo.fileName, let cached = cache[Self.key(photo)] {
+                preview = cached
+                return
+            }
+        }
         let url = photo.url(in: folder)
         let size = Self.previewPixelSize
         do {
             let image = try await ImageLoader.loadDownsampled(url: url, maxPixelSize: size)
             guard photoID == photo.fileName else { return }
             preview = image
+            cache[Self.key(photo)] = image
         } catch {
             guard photoID == photo.fileName else { return }
             preview = nil
             failed = true
+        }
+    }
+
+    /// Decodes the neighbours' previews in the background and forgets everything else, so at most
+    /// the current photo plus `neighbours` stay in memory (about 30 MB each at Retina size).
+    func prefetch(_ neighbours: [Photo], current: Photo, folder: URL) {
+        let keep = Set(([current] + neighbours).map(Self.key))
+        cache = cache.filter { keep.contains($0.key) }
+        for (key, task) in prefetching where !keep.contains(key) {
+            task.cancel()
+            prefetching[key] = nil
+        }
+        let size = Self.previewPixelSize
+        for photo in neighbours {
+            let key = Self.key(photo)
+            guard cache[key] == nil, prefetching[key] == nil, photo.loadState != .unreadable else { continue }
+            let url = photo.url(in: folder)
+            prefetching[key] = Task { [weak self] in
+                let image = try? await ImageLoader.loadDownsampled(url: url, maxPixelSize: size)
+                guard let self, !Task.isCancelled else { return }
+                self.prefetching[key] = nil
+                if let image { self.cache[key] = image }
+            }
         }
     }
 

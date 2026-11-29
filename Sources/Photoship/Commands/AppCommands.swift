@@ -25,6 +25,13 @@ struct AppCommands: Commands {
             Button("Export Selected…") { model.beginExport() }
                 .keyboardShortcut("e")
                 .disabled(!model.canExport)
+            Divider()
+            // The Delete key (⌫) does this in the grid and the viewer; it isn't a menu shortcut so
+            // it can't fire while typing in a search field.
+            Button(model.styleTargets.count > 1 ? "Move \(model.styleTargets.count) Photos to Trash…" : "Move to Trash…") {
+                model.moveToTrash()
+            }
+            .disabled(model.styleTargets.isEmpty)
         }
 
         // Select All (⌘A) is the standard Edit item, handled by the grid's collection view.

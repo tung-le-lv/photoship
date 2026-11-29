@@ -9,6 +9,14 @@ Color Film, Retro Cameras, Cinematic, Night & Neon, Black & White, and Toned & A
 files in `Sources/PhotoshipCore/Resources/styles/` (see
 [specs/002-genre-style-library](specs/002-genre-style-library/spec.md)).
 
+## Culling a camera card
+
+Open the card's photo folder (e.g. `DCIM/100_FUJI`). RAW+JPEG shots show as one photo marked
+**RAW+J**; RAW-only shots show too. Open a photo and press **Delete**, then **Return** to confirm:
+it goes to the Trash with its RAW file and the next photo is already on screen. In the grid,
+Delete trashes the selection and selects the next photo. ⌘Z puts photos back. Files trashed on a
+card stay in the card's Trash until you empty the Trash.
+
 ## Dev Requirements
 
 - An Apple Silicon Mac on macOS 14 or later.

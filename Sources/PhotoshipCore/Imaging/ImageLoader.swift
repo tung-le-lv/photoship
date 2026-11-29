@@ -1,6 +1,7 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+import UniformTypeIdentifiers
 
 public enum ImageLoaderError: Error, Equatable, Sendable {
     case missing
@@ -25,6 +26,16 @@ public enum ImageLoader {
             kCGImageSourceCreateThumbnailWithTransform: true,
             kCGImageSourceShouldCacheImmediately: true,
         ]
+        // Camera RAW: use the full-size JPEG preview the camera embeds (instant) rather than
+        // developing the RAW (about a second per photo), unless it's much smaller than asked for.
+        if isRAW(source) {
+            options[kCGImageSourceCreateThumbnailFromImageIfAbsent] = true
+            if let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
+               max(image.width, image.height) >= min(target, edge, 1600) {
+                return image
+            }
+            options.removeValue(forKey: kCGImageSourceCreateThumbnailFromImageIfAbsent)
+        }
         if target <= 256 {
             options[kCGImageSourceCreateThumbnailFromImageIfAbsent] = true
             if let image = CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary),
@@ -104,6 +115,11 @@ public enum ImageLoader {
             throw ImageLoaderError.unreadable
         }
         return source
+    }
+
+    static func isRAW(_ source: CGImageSource) -> Bool {
+        guard let identifier = CGImageSourceGetType(source) as String?, let type = UTType(identifier) else { return false }
+        return type.conforms(to: .rawImage)
     }
 
     private static func longestEdge(_ source: CGImageSource) throws -> Int {

@@ -7,6 +7,7 @@ import PhotoshipCore
 /// App-wide state for the single main window.
 @MainActor @Observable
 final class AppModel {
+    @ObservationIgnored static let log = Logger(subsystem: "app.photoship", category: "library")
     enum Route: Equatable {
         case grid
         case viewer(PhotoID)
@@ -468,6 +469,115 @@ final class AppModel {
     }
 
     var targetsHaveStyle: Bool { styleTargets.contains { assignments[$0] != nil } }
+
+    // MARK: Move to Trash
+
+    /// Moves photos (default: the viewed photo, or the selection) to the macOS Trash after the user
+    /// confirms. The viewer moves on to the next photo. Undo (⌘Z) puts them back with their styles.
+    func moveToTrash(_ targets: Set<PhotoID>? = nil, confirm: Bool = true) {
+        let ids = targets ?? styleTargets
+        guard !ids.isEmpty, let folderURL, let session else { return }
+        let rawCount = ids.reduce(0) { $0 + (photo($1)?.companions.count ?? 0) }
+        if confirm, !confirmMoveToTrash(count: ids.count, name: ids.count == 1 ? ids.first : nil, rawCount: rawCount) { return }
+        let wasViewing = viewedPhotoID != nil
+
+        // Where the viewer goes: the next photo that stays, else the previous, else the grid.
+        if case .viewer(let viewed) = route, ids.contains(viewed), let index = timelinePositions[viewed] {
+            let after = timelineOrder[(index + 1)...].first { !ids.contains($0) }
+            let before = timelineOrder[..<index].last { !ids.contains($0) }
+            if let next = after ?? before { route = .viewer(next) } else { route = .grid }
+        }
+        // In the grid, the photo after the last one trashed becomes the selection, so pressing
+        // Delete again keeps going down the timeline.
+        let lastIndex = ids.compactMap { timelinePositions[$0] }.max()
+        let nextInGrid = lastIndex.flatMap { last in
+            timelineOrder[(last + 1)...].first { !ids.contains($0) } ?? timelineOrder[..<last].last { !ids.contains($0) }
+        }
+        let saved = ids.reduce(into: [PhotoID: StyleAssignment]()) { if let a = assignments[$1] { $0[$1] = a } }
+        // Each shot goes with its RAW companions (DSCF0001.JPG + DSCF0001.RAF).
+        let files = ids.sorted().flatMap { id in [id] + (photo(id)?.companions ?? []) }
+        let result = PhotoTrash.moveToTrash(files.map { folderURL.appendingPathComponent($0) })
+        let trashedNames = result.trashed.map(\.original.lastPathComponent).filter { ids.contains($0) }
+        // Photos already gone from the disk just leave the grid too.
+        let goneNames = result.alreadyGone.filter { ids.contains($0) }
+        if !result.failed.isEmpty {
+            Self.log.error("Move to Trash failed: \(result.failed.map { "\($0.name): \($0.reason)" }.joined(separator: "; "), privacy: .public)")
+        }
+        selection.subtract(trashedNames + goneNames)
+        if !wasViewing, !trashedNames.isEmpty, let nextInGrid { selection = [nextInGrid] }
+        Task { await session.forget(trashedNames + goneNames) }
+
+        if !result.trashed.isEmpty, let undoManager {
+            let items = result.trashed
+            let photoNames = Set(trashedNames)
+            let restoring = saved.filter { photoNames.contains($0.key) }
+            undoManager.registerUndo(withTarget: self) { model in
+                MainActor.assumeIsolated { model.putBack(items, photos: photoNames, assignments: restoring) }
+            }
+            undoManager.setActionName(trashedNames.count == 1 ? "Move to Trash" : "Move \(trashedNames.count) Photos to Trash")
+        }
+        if !result.failed.isEmpty {
+            let alert = NSAlert()
+            alert.alertStyle = .warning
+            alert.messageText = result.failed.count == 1 ? "“\(result.failed[0].name)” couldn’t be moved to the Trash."
+                : "\(result.failed.count) files couldn’t be moved to the Trash."
+            let readOnly = (try? folderURL.resourceValues(forKeys: [.volumeIsReadOnlyKey]))?.volumeIsReadOnly == true
+            alert.informativeText = readOnly
+                ? "The card or disk is read-only. If it’s an SD card, slide its lock switch up, then reinsert it. Nothing was changed."
+                : "\(result.failed.first?.reason ?? "Unknown error.") The file\(result.failed.count == 1 ? " was" : "s were") left where \(result.failed.count == 1 ? "it is" : "they are")."
+            alert.runModal()
+        }
+    }
+
+    /// Undo of Move to Trash: back into the folder, styles restored. Redo trashes them again
+    /// without asking (the user already confirmed once).
+    private func putBack(_ items: [PhotoTrash.Item], photos: Set<PhotoID>, assignments restoring: [PhotoID: StyleAssignment]) {
+        let restored = PhotoTrash.putBack(items)
+        // Companion RAW files come back with their photos but aren't photos of their own.
+        let names = photos.intersection(restored.map(\.original.lastPathComponent))
+        if let session {
+            Task {
+                await session.rescan()
+                let changes = restoring.filter { names.contains($0.key) }.mapValues { Optional($0) }
+                if !changes.isEmpty { self.write(changes) }
+            }
+        }
+        undoManager?.registerUndo(withTarget: self) { model in
+            MainActor.assumeIsolated { model.moveToTrash(names, confirm: false) }
+        }
+        undoManager?.setActionName(names.count == 1 ? "Move to Trash" : "Move \(names.count) Photos to Trash")
+        if restored.count < items.count {
+            let alert = NSAlert()
+            alert.messageText = "Some photos stayed in the Trash."
+            alert.informativeText = "A file with the same name is now in the folder, so they weren’t moved back. You can find them in the Trash."
+            alert.runModal()
+        }
+    }
+
+    /// Asks first; Return or Delete confirms ("Move to Trash" is the default button), Esc cancels.
+    private func confirmMoveToTrash(count: Int, name: String?, rawCount: Int) -> Bool {
+        let alert = NSAlert()
+        let raw = rawCount == 0 ? "" : rawCount == 1 && count == 1 ? " and its RAW file" : " and their \(rawCount) RAW files"
+        alert.messageText = name.map { "Move “\($0)”\(raw) to the Trash?" } ?? "Move \(count) photos\(raw) to the Trash?"
+        alert.informativeText = "You can put \(count == 1 && rawCount == 0 ? "it" : "them") back with Undo (⌘Z), or from the Trash in Finder."
+        // Not marked destructive: macOS won't let a destructive button be the default, and Return
+        // must confirm here (the user's culling flow is Delete, Return).
+        let move = alert.addButton(withTitle: "Move to Trash")
+        move.keyEquivalent = "\r"
+        let cancel = alert.addButton(withTitle: "Cancel")
+        cancel.keyEquivalent = "\u{1b}"
+        // Return, Enter or a second Delete confirm, so culling is Delete, Return (or Delete, Delete).
+        let monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { event in
+            // A held key's repeats don't count: confirming takes a second, separate press.
+            guard [36, 76, 51, 117].contains(event.keyCode), !event.isARepeat,
+                  event.modifierFlags.intersection(.deviceIndependentFlagsMask).subtracting([.function, .numericPad]).isEmpty
+            else { return event }
+            move.performClick(nil)
+            return nil
+        }
+        defer { if let monitor { NSEvent.removeMonitor(monitor) } }
+        return alert.runModal() == .alertFirstButtonReturn
+    }
 
     private func commit(_ changes: [PhotoID: StyleAssignment?], actionName: String) {
         let previous = Dictionary(uniqueKeysWithValues: changes.keys.map { ($0, assignments[$0]) })

@@ -67,6 +67,22 @@ public actor FolderSession {
         emit()
     }
 
+    /// Drops photos the app just moved to the Trash, so they leave the grid at once instead of
+    /// when the folder watcher notices (it will report them removed again; that's harmless).
+    public func forget(_ names: [String]) {
+        guard !names.isEmpty else { return }
+        for name in names { photos.removeValue(forKey: name) }
+        store.removeFromIndex(names)
+        names.forEach { store.removeAssignment(for: $0) }
+        emit()
+    }
+
+    /// Rescans now (after photos are put back from the Trash) rather than waiting for the watcher.
+    public func rescan() async {
+        guard !closed, let scanned = try? FolderScanner.scan(url) else { return }
+        await reconcile(with: scanned)
+    }
+
     public func close() {
         closed = true
         watcher?.stop()
@@ -96,12 +112,15 @@ public actor FolderSession {
             if let entry = refreshedIndex[file.name], entry.matches(file) {
                 var photo = entry.photo(named: file.name)
                 photo.fileID = file.fileID
+                photo.companions = file.companions
                 result[file.name] = photo
             } else {
                 toRead.append(file)
             }
         }
-        for photo in await PhotoMetadataReader.makePhotos(toRead, in: url) {
+        let companions = Dictionary(uniqueKeysWithValues: scanned.map { ($0.name, $0.companions) })
+        for var photo in await PhotoMetadataReader.makePhotos(toRead, in: url) {
+            photo.companions = companions[photo.fileName] ?? []
             result[photo.fileName] = photo
         }
         guard !closed else { return }
@@ -136,14 +155,20 @@ public actor FolderSession {
             // Changed or new files go back to pending until their header is read.
             let changed = diff.inserted + diff.modified
             for file in changed {
-                photos[file.name] = Photo(fileID: file.fileID, fileName: file.name, format: file.format,
-                                          fileSize: file.fileSize, modifiedAt: file.modifiedAt, loadState: .pending)
+                var pending = Photo(fileID: file.fileID, fileName: file.name, format: file.format,
+                                    fileSize: file.fileSize, modifiedAt: file.modifiedAt, loadState: .pending)
+                pending.companions = file.companions
+                photos[file.name] = pending
             }
             emit()
             guard !changed.isEmpty else { return }
             let read = await PhotoMetadataReader.makePhotos(changed, in: url)
             guard !closed else { return }
-            for photo in read { photos[photo.fileName] = photo }
+            let companions = Dictionary(uniqueKeysWithValues: changed.map { ($0.name, $0.companions) })
+            for var photo in read {
+                photo.companions = companions[photo.fileName] ?? []
+                photos[photo.fileName] = photo
+            }
             store.updateIndex(read)
             emit()
         }

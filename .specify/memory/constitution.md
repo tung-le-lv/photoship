@@ -49,7 +49,10 @@ fast, private, and free of server cost.
 
 Applying a style MUST NOT change the source photo.
 
-- Source files MUST be opened read-only. The app MUST NOT overwrite, rename, move, or delete them.
+- Source files MUST be opened read-only. The app MUST NOT overwrite, rename, move, or delete them,
+  with one exception: **Move to Trash**. When the user explicitly asks, the app MAY move photos to
+  the macOS Trash, and only after a confirmation. It MUST be undoable (Put Back), MUST never
+  delete permanently, and MUST never overwrite a file when putting one back.
 - Styled results MUST be written as new files. An export MUST NOT silently overwrite an existing
   file; a name collision MUST prompt the user or generate a unique name.
 - Applying or changing a style MUST be undoable until the user exports.
@@ -170,4 +173,4 @@ restate the UI.
   - MINOR: a principle or section is added, or guidance is materially expanded.
   - PATCH: clarifications, wording, typo fixes, or budget re-baselining that doesn't change intent.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-28
+**Version**: 1.1.0 | **Ratified**: 2026-11-28 | **Last Amended**: 2026-11-29

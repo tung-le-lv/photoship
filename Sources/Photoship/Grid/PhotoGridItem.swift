@@ -9,6 +9,8 @@ final class PhotoGridItem: NSCollectionViewItem {
     private let imageLayer = CALayer()
     private let placeholder = NSTextField(labelWithString: "Can’t open")
     private let chip = ChipLabel()
+    /// "RAW" (RAW only) or "RAW+J" (RAW + JPEG/HEIC pair) in the top-right corner.
+    private let rawBadge = ChipLabel()
     private let circle = NSImageView()
     private var loadTask: Task<Void, Never>?
     private(set) var photoID: PhotoID?
@@ -49,8 +51,13 @@ final class PhotoGridItem: NSCollectionViewItem {
             return shadow
         }()
 
+        rawBadge.translatesAutoresizingMaskIntoConstraints = false
+        rawBadge.font = .systemFont(ofSize: 9, weight: .bold)
+        rawBadge.isHidden = true
+
         root.addSubview(placeholder)
         root.addSubview(chip)
+        root.addSubview(rawBadge)
         root.addSubview(circle)
         NSLayoutConstraint.activate([
             placeholder.centerXAnchor.constraint(equalTo: root.centerXAnchor),
@@ -58,6 +65,8 @@ final class PhotoGridItem: NSCollectionViewItem {
             chip.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 6),
             chip.bottomAnchor.constraint(equalTo: root.bottomAnchor, constant: -6),
             chip.trailingAnchor.constraint(lessThanOrEqualTo: root.trailingAnchor, constant: -6),
+            rawBadge.trailingAnchor.constraint(equalTo: root.trailingAnchor, constant: -6),
+            rawBadge.topAnchor.constraint(equalTo: root.topAnchor, constant: 6),
             circle.leadingAnchor.constraint(equalTo: root.leadingAnchor, constant: 6),
             circle.topAnchor.constraint(equalTo: root.topAnchor, constant: 6),
             circle.widthAnchor.constraint(equalToConstant: 20),
@@ -149,6 +158,8 @@ final class PhotoGridItem: NSCollectionViewItem {
         updateCircle()
         let key = "\(photo.fileName)|\(photo.fileSize)|\(photo.modifiedAt.timeIntervalSince1970)|\(config.pixelSize)|\(config.assignment?.styleID ?? "")|\(config.assignment?.strength ?? -1)"
         configureChip(config)
+        rawBadge.isHidden = !(config.showChip && photo.hasRAW)
+        rawBadge.stringValue = photo.format == .raw ? "RAW" : "RAW+J"
         configureAccessibility(config)
         if photo.loadState == .unreadable {
             loadTask?.cancel()
@@ -206,6 +217,7 @@ final class PhotoGridItem: NSCollectionViewItem {
         view.setAccessibilityElement(true)
         view.setAccessibilityRole(.image)
         var label = config.photo.fileName
+        if config.photo.hasRAW { label += config.photo.format == .raw ? ", RAW" : ", with RAW" }
         if config.photo.loadState == .unreadable { label += ", can’t open" }
         if let name = config.styleName { label += ", style \(name)" }
         else if config.assignment != nil { label += ", unknown style" }

@@ -131,7 +131,9 @@ public enum FolderAvailability: String, Codable, Sendable {
 
 /// data-model.md Photo.format
 public enum PhotoFormat: String, Codable, Sendable, CaseIterable {
-    case jpeg, png, heic, tiff
+    /// `raw`: camera RAW (Fujifilm RAF, DNG, CR3, NEF, ARW, …), shown on its own only when the
+    /// shot has no JPEG/HEIC; otherwise it's a companion of that file (Photo.companions).
+    case jpeg, png, heic, tiff, raw
 }
 
 /// data-model.md Photo.loadState
@@ -158,6 +160,12 @@ public struct Photo: Sendable, Hashable, Identifiable {
     public var colorSpaceName: String?
     public var cameraModel: String?
     public var loadState: PhotoLoadState
+    /// Other files of the same shot, e.g. "DSCF0001.RAF" for "DSCF0001.JPG". They move to the
+    /// Trash together with the photo. Derived from each scan, not stored in the index.
+    public var companions: [String] = []
+
+    /// True when the shot has a RAW file (on its own or alongside a JPEG/HEIC).
+    public var hasRAW: Bool { format == .raw || !companions.isEmpty }
 
     /// data-model.md Photo.sortDate: capture date, falling back to modification date.
     public var sortDate: Date { captureDate ?? modifiedAt }
